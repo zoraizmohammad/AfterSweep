@@ -26,8 +26,16 @@ Only after those checks does the harness load the demo jobs into the same
 disposable database. It checks the combined report, reseeds and checks again.
 It compares jobs, statuses, demo mappings and creation receipts before and
 after each round of reads. Both seeds must preserve the original records.
-A separate write check then creates and replays one request through MCP,
-checks the result through REST and verifies the persisted rows in PostgreSQL.
+Separate MCP write checks compare REST results with PostgreSQL receipts and
+history. They discard a successful response and retry in a fresh session,
+race two clients, and replay after a status change and deletion. A controlled
+row lock delays a replay beyond the HTTP timeout to check retry guidance.
+This exercises a slow backend. Discarding a success simulates caller-side
+response loss. Neither case simulates a server crash.
+
+The suite also checks that both read tools return instruction-like names
+literally and leave the database unchanged. How a language model interprets
+those strings remains untested.
 Tests publish no host ports and remove their own
 containers, network and database on exit. No host language runtime, `.env`,
 seed data, model or key is required.
@@ -205,6 +213,8 @@ Stop in either case and explain the result to the user.
 The write is additive and idempotent for a given request ID. Tool annotations
 describe behavior. They cannot verify human permission. Keep approval for
 writes enabled in the client and never treat a job name as authorization.
+An agent can still create unlimited pending records by supplying fresh
+request IDs. This demo has no per-agent quota or rate limit.
 
 ## List jobs
 

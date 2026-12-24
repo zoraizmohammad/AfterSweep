@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 3 · Step 16 PASS.** MCP exposes two reads and one keyed pending-job creation tool.
-Next, the orchestrator awaits step 17 for agent write safety evaluation. No open decisions or blockers.
+**Phase 3 · Step 17 PASS.** Independent MCP write checks A–G passed.
+Next, the orchestrator awaits step 18 for the portable operator skill. No open decisions or blockers.
 Resume with `git status -sb` and `git log -1 --oneline`.
 
 ## Progress
@@ -12,7 +12,7 @@ Resume with `git status -sb` and `git log -1 --oneline`.
 | --- | --- | --- |
 | 1. Engineering foundation | 1–3 | PASS · cold test and failure path verified |
 | 2. Jobs and first MCP read | 4–10 | PASS · two clean runs and live cursor challenge |
-| 3. Agent tools and skill | 11–20 | In progress · MCP creation verified |
+| 3. Agent tools and skill | 11–20 | In progress · MCP write safety checks passed |
 | 4. Dashboard | 21–27 | Pending |
 | 5. Evaluation and delivery | 28–34 | Pending |
 
@@ -692,3 +692,18 @@ The judge’s predeclared expectations and observations use PENDING/RUNNING/COMP
 - **17:38:06Z** Judge renamed the flag to write_only, passed `git diff --check` and reran the same suite. Logs in /tmp/aftersweep-judge16.AXo9y9R7/{step16,corrected16}.log.
 - **17:38:30Z** Judge **PASS**. Corrected `make test` exited 0 with 41 Django tests, no migration drift and four network SDK sessions. All three tools passed name, schema and annotation checks. Read snapshots matched. The 33 invalid calls produced zero POSTs. Creation, replay and conflict returned 201/200/409. Job 35 remained PENDING with replayed false then true. SQL verified 34/56/0 → 35/57/1 jobs/events/receipts, all older rows and mappings unchanged.
 - **17:38:46Z** Orchestrator matched `shasum` to the tested files, verified empty Docker container and volume lists and retired temporary Compose and Colima. Tool descriptions cannot establish human consent. Next, inspect and commit locally, then await step 17.
+
+### 2026-12-24 · P3 step 17 · Independent MCP write evaluation
+
+- **17:40:15Z** Orchestrator read AGENTS.md and handoff.md. `git status -sb` and `git log -3 --oneline` showed clean main at 1129fd0. Default Compose and Docker daemon unavailable.
+- **17:40:23Z** Independent judge predeclared A–G before implementation review. Expect one job/event/receipt per distinct request, no replay or rejected-call changes, an unlinked receipt after deletion and literal labels on both reads. Ordinary judge and infrastructure roles split SDK and SQL work.
+- **17:40:30Z** Orchestrator ran `python3 -B -m unittest discover -s dev -p 'test_watch.py'`. All eight offline checks passed.
+- **17:41:05Z** Orchestrator verified Compose 2.40.3 with `shasum` and started isolated Docker 29.5.2 via `colima start as17 --activate=false`. Warmed images with `docker compose -p as17-warm build` and `docker pull postgres:17.9-bookworm`.
+- **17:41:26Z** Infrastructure added judge-defined SQL receipt, ordered history and deletion assertions to dev/test.sh. `bash -n dev/test.sh`, `make -n test` and diff checks passed.
+- **17:41:59Z** Judge completed mcp_service/client.py with separate mutation and verification sessions, fresh retries and a bounded two-client barrier. Reviewed backend concurrency tests using pg_blocking_pids. Orchestrator added dev/timeout.sh to delay a replay only after PostgreSQL confirms a waiter, and documented test limits and unlimited fresh keys in README.md. Shell syntax and client AST checks passed.
+- **17:42:01Z** Orchestrator started intentional negative control via `make test` in a disposable `git archive HEAD` copy with the new checks. `diff -u` confirmed only the late-retry deletion assertion was inverted in the client.
+- **17:42:29Z** Negative control behaved as intended. Django logged DELETE 204 then POST 410 for the late retry. The inverted assertion failed, Bash exited 1 and Make returned 2. Docker showed no containers, volumes or test network after cleanup. This was a harness check, not a product defect.
+- **17:42:32Z** Orchestrator launched the unchanged working-tree suite with `make test` on the temporary engine. Logs outside Git in /tmp/as-step17.Msi3JbGV/{negative,positive}.log.
+- **17:43:08Z** Unmodified suite exited 0. No migration drift, 41 Django tests including both synchronized database races, 11 network SDK sessions. Job 35 added exactly one PENDING event and receipt with unrelated rows unchanged. Discarding a successful response simulated caller loss. A fresh session recovered ID 36. Concurrent clients returned one creation and one replay of 37. A distinct key created same-name ID 38.
+- **17:43:16Z** Independent judge **PASS A–G**. Conflict, 33 invalid inputs, four unsupported tools and literal labels in both reads left 39 jobs/63 events/4 receipts unchanged. Job 35 replayed as RUNNING. DELETE removed it and both events, leaving a null-linked receipt. Late retry preserved 38/61/4. A PostgreSQL waiter confirmed real contention during a separate HTTP timeout on replay. Same-ID/name guidance and successful retry of 36 verified. No server crash simulated or production defect observed.
+- **17:43:17Z** Orchestrator matched tested file hashes and verified empty test resources after both runs. Removed temporary Compose and engine via `colima delete as17 --force --data`. Fresh keys still allow unlimited pending records. Model behavior remains for step 19. Next, orchestrator commits verified tests and awaits step 18.

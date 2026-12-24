@@ -26,7 +26,7 @@ fail() {
 # JSON escapes this control character even when it occurs in a job name.
 separator=$'\x1f'
 snapshot() {
-    # Always count every row. Only the final comparison may omit the exact authorized addition.
+    # Always count every row. Only the first write comparison omits the authorized addition.
     "${compose[@]}" exec -T db psql -XAt -F "$separator" -v ON_ERROR_STOP=1 \
         -v omit_write="${1:-false}" -U aftersweep -d aftersweep <<'SQL'
 WITH added AS (
@@ -67,8 +67,8 @@ check_reads() {
     local after
     "${client[@]}" "$@"
     after=$(snapshot)
-    [[ "$before" == "$after" ]] || fail "Job, status, receipt or demo mapping changed during MCP reads."
-    printf 'PostgreSQL unchanged after MCP reads (%s jobs, %s status rows, 0 receipts).\n' "$job_count" "$status_count"
+    [[ "$before" == "$after" ]] || fail "Job, status, receipt or demo mapping changed during MCP checks."
+    printf 'PostgreSQL unchanged (%s jobs, %s status rows, %s receipts).\n' "$job_count" "$status_count" "$receipts"
 }
 
 "${compose[@]}" up --build --wait --wait-timeout 90
@@ -110,3 +110,45 @@ IFS="$separator" read -r job_count status_count receipts retained <<< "$after"
 [[ "$job_count:$status_count:$receipts" == 35:57:1 ]] || fail "Expected 35 jobs, 57 events and one receipt after creation."
 [[ "$retained" == "$baseline" ]] || fail "Expected only the authorized job, its PENDING event and its receipt."
 echo "Verified one new PENDING job and receipt. All previous rows and demo IDs unchanged."
+
+# Match each receipt to its own job and complete event sequence. The two
+# same-name jobs make a name-only check insufficient for a lost response.
+"${client[@]}" --challenge submit
+before=$(snapshot)
+IFS="$separator" read -r job_count status_count receipts _ <<< "$before"
+[[ "$job_count:$status_count:$receipts" == 39:63:4 ]] || fail "Unexpected challenge population."
+db=("${compose[@]}" exec -T db psql -XAt -v ON_ERROR_STOP=1 -U aftersweep -d aftersweep)
+receipt_ids=$("${db[@]}" <<'SQL'
+WITH expected(suffix, name, history) AS (
+    VALUES ('092d', 'mcp-wing-23', 'PENDING,RUNNING'),
+           ('092e', 'mcp-twin', 'PENDING'),
+           ('092f', 'mcp-concurrent', 'PENDING'),
+           ('0930', 'mcp-twin', 'PENDING')
+)
+SELECT json_object_agg(r.key, r.job_id)
+FROM expected e
+JOIN jobs_creationreceipt r ON r.key = ('227fa1ee-6003-40d5-9a6c-4621558b' || e.suffix)::uuid
+JOIN jobs_job j ON j.id = r.job_id AND j.name = e.name
+WHERE (SELECT string_agg(status_type, ',' ORDER BY timestamp, id)
+       FROM jobs_jobstatus WHERE job_id = j.id) = e.history
+HAVING count(DISTINCT r.job_id) = 4
+   AND min(r.job_id) FILTER (WHERE e.suffix = '092e') < min(r.job_id) FILTER (WHERE e.suffix = '0930');
+SQL
+)
+[[ -n "$receipt_ids" ]] || fail "Invalid receipt links, job names or status histories."
+check_reads --challenge verify <<< "$receipt_ids"
+
+"${client[@]}" --challenge delete
+before=$(snapshot)
+IFS="$separator" read -r job_count status_count receipts _ <<< "$before"
+[[ "$job_count:$status_count:$receipts" == 38:61:4 ]] || fail "Expected deletion of one job and two events."
+deleted=$("${db[@]}" -v links="$receipt_ids" <<'SQL'
+SELECT job_id IS NULL
+   AND NOT EXISTS (SELECT FROM jobs_job WHERE id = (:'links'::json ->> r.key::text)::bigint)
+   AND NOT EXISTS (SELECT FROM jobs_jobstatus WHERE job_id = (:'links'::json ->> r.key::text)::bigint)
+FROM jobs_creationreceipt r WHERE key = '227fa1ee-6003-40d5-9a6c-4621558b092d';
+SQL
+)
+[[ "$deleted" == t ]] || fail "Expected only an unlinked receipt for the deleted job."
+check_reads --challenge late
+source dev/timeout.sh
