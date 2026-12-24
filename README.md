@@ -69,8 +69,12 @@ The **Failed** filter includes all currently failed jobs, even those whose
 latest failure predates the window. Changing filters, page size or page
 leaves the installation-wide briefing unchanged.
 
-Jobs appear newest first. Use the ID to distinguish duplicate names. Creation and update
-times are in UTC. Select a status with a click or the arrow keys. Changing
+Select a job name in the handoff or table to open its [status history](#inspect-job-history).
+The drawer uses the job ID, so it works even when the job is off the current
+page or outside the active filter. Press Escape to return to the dashboard.
+
+Jobs appear newest first. Creation and update times are in UTC.
+Select a status with a click or the arrow keys. Changing
 the filter or page size (25 or 50) returns to the first page.
 
 **Refresh** and job changes reload the [report](#read-the-morning-report)
@@ -125,6 +129,11 @@ changes you made to those demo jobs. Other jobs and their histories stay intact.
 
 All eight start PENDING. The last two events for 107 share a timestamp.
 COMPLETED has the larger event ID. The name of 104 is inert test data.
+
+Open both `wing-mesh-17` histories and compare their IDs. Reference 101
+completed after one failure. Reference 102 recorded two failures and is
+still failed. Each event shows a recorded state. It cannot establish a
+failure cause, retry execution, solver progress or runtime.
 
 In the interval from T − 24 hours inclusive to T exclusive, five failure
 events affected four jobs.
@@ -318,10 +327,29 @@ to return ten matches. A maintained current-state index could speed up sparse
 filters at the cost of extra work and consistency checks on writes.
 
 The handoff summarizes all jobs without sending them all to an agent. Its
-single statement still processes history before the cutoff. The dashboard
+single statement still processes history before the cutoff. The job table
 loads a single page at a time. Previous reuses a saved cursor, so the browser
 keeps only the current rows and the starting cursors for visited pages.
 Neither UI performance nor million-job latency has been measured. See [plans and sizes](dev/review.md).
+
+## Inspect job history
+
+`GET /api/jobs/<id>/history/` returns `job` with the same fields as a list
+entry, `results` with each event's `id`, `status_type` and UTC `timestamp`,
+and `next_cursor` or null. Events appear newest first, with the higher event
+ID first for equal timestamps. Repeated states remain separate events.
+Use **Load older events** to append another page. If the job changes while
+you browse, the drawer offers to reload instead of mixing versions.
+
+The default page contains up to 25 events. Set `limit` from 1 to 50 and
+pass `next_cursor` unchanged as `cursor` for older events. History cursors
+are signed separately from list cursors and work only for the original job.
+Invalid parameters return 400, missing or deleted jobs return 404 and
+unsupported methods return 405. Database failures return 503.
+
+Each page reads job metadata, current status and a bounded slice of history
+in one PostgreSQL statement. The existing `job_status_latest` index supports
+the timestamp and ID seek. This read is available through REST only.
 
 ## Create a job
 

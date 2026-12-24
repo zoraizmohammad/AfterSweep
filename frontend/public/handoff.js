@@ -1,4 +1,5 @@
 import { validReport } from "./report.js";
+import { bindHistory } from "./history.js";
 
 const field = name => document.querySelector(`#brief-${name}`);
 let activeRequest;
@@ -24,6 +25,7 @@ function example(job) {
   const item = field("example").content.firstElementChild.cloneNode(true);
   item.querySelector(".example-id").textContent = `#${job.id}`;
   item.querySelector(".example-name").textContent = job.name;
+  bindHistory(item.querySelector(".history-trigger"), job.id);
   showTime(item.querySelector("time"), job.status_timestamp, true);
   return item;
 }

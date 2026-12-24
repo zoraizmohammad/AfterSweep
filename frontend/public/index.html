@@ -136,12 +136,16 @@
   </main>
 
   <template id="brief-example">
-    <li><span class="example-id"></span><bdi class="example-name"></bdi><time></time></li>
+    <li>
+      <span class="example-id"></span>
+      <button type="button" class="history-trigger" aria-haspopup="dialog"><bdi class="example-name"></bdi></button>
+      <time></time>
+    </li>
   </template>
 
   <template id="job-row">
     <tr>
-      <td><bdi class="name"></bdi></td>
+      <td><button type="button" class="history-trigger" aria-haspopup="dialog"><bdi class="name"></bdi></button></td>
       <td><span class="id"></span></td>
       <td><span class="status"></span></td>
       <td><span class="mobile-label" aria-hidden="true">Created UTC</span><time class="created"></time></td>
@@ -162,6 +166,39 @@
         </div>
       </td>
     </tr>
+  </template>
+
+  <dialog id="history-dialog" aria-labelledby="history-title history-id">
+    <div class="history-header">
+      <h2 id="history-title">Status history</h2>
+      <span id="history-id"></span>
+      <button type="button" id="history-close" autofocus aria-label="Close history">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="history-content">
+      <div id="history-details" hidden>
+        <h3><bdi id="history-name"></bdi></h3>
+        <dl>
+          <dt>Current status</dt><dd><span id="history-status" class="status"></span></dd>
+          <dt>Created</dt><dd><time id="history-created"></time></dd>
+          <dt>Last updated</dt><dd><time id="history-updated"></time></dd>
+        </dl>
+        <h3>Recorded events <small>Newest first</small></h3>
+        <p>Each update records a status, even when it repeats. These records don’t confirm that a simulation ran.</p>
+        <ol id="history-events"></ol>
+      </div>
+      <p id="history-message" role="status"></p>
+      <button type="button" id="history-more" hidden>Load older events</button>
+      <button type="button" id="history-retry" hidden>Try again</button>
+    </div>
+  </dialog>
+  <template id="history-event">
+    <li tabindex="-1">
+      <span class="status"></span>
+      <span class="event-id"></span>
+      <time></time>
+    </li>
   </template>
 
   <dialog id="create-dialog" aria-labelledby="create-title" aria-describedby="create-note">

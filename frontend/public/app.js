@@ -1,5 +1,6 @@
 import { bindActions, setupActions } from "./actions.js";
 import { refreshHandoff } from "./handoff.js";
+import { bindHistory } from "./history.js";
 
 const refresh = document.querySelector("#refresh");
 const outcome = document.querySelector("#outcome");
@@ -33,6 +34,7 @@ function jobRow(job) {
   row.dataset.id = job.id;
   row.querySelector(".id").textContent = `#${job.id}`;
   row.querySelector(".name").textContent = job.name;
+  bindHistory(row.querySelector(".history-trigger"), job.id);
   const badge = row.querySelector(".status");
   badge.dataset.status = job.current_status;
   badge.textContent = statuses[job.current_status];

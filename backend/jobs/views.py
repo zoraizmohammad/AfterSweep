@@ -7,7 +7,7 @@ from django.http import HttpResponse, JsonResponse
 
 from .handoff import morning_handoff
 from .models import Job
-from .queries import job_data, list_jobs
+from .queries import job_data, job_history, list_jobs
 from .services import (
     CreatedJobDeleted,
     IdempotencyConflict,
@@ -34,9 +34,12 @@ def _json_field(request, field):
     return data[field]
 
 
-def _list_parameters(query):
+def _page_parameters(query, *, allow_status=False):
+    allowed = {"limit", "cursor"}
+    if allow_status:
+        allowed.add("status")
     for key, values in query.lists():
-        if key not in {"limit", "cursor", "status"} or len(values) != 1:
+        if key not in allowed or len(values) != 1:
             raise ValidationError("Unknown or repeated query parameter.")
     params = query.dict()
     if "limit" in params:
@@ -77,7 +80,7 @@ def handoff(request):
 def jobs(request):
     try:
         if request.method == "GET":
-            return JsonResponse(list_jobs(**_list_parameters(request.GET)))
+            return JsonResponse(list_jobs(**_page_parameters(request.GET, allow_status=True)))
         if request.method != "POST":
             return _method_not_allowed("GET, POST")
         if request.content_type != "application/json":
@@ -100,10 +103,33 @@ def jobs(request):
     return JsonResponse(data, status=200 if replayed else 201)
 
 
-def job_detail(request, job_id):
+def _job_pk(job_id):
     # Bound the string before conversion to handle arbitrarily long IDs safely.
     pk = int(job_id) if re.fullmatch(r"[1-9][0-9]{0,18}", job_id) else None
-    if pk is None or pk > 2**63 - 1:
+    return pk if pk is not None and pk < 2**63 else None
+
+
+def history(request, job_id):
+    pk = _job_pk(job_id)
+    if pk is None:
+        return JsonResponse({"error": "Job not found."}, status=404)
+    if request.method != "GET":
+        return _method_not_allowed("GET")
+    try:
+        return JsonResponse(job_history(pk, **_page_parameters(request.GET)))
+    except Job.DoesNotExist:
+        return JsonResponse({"error": "Job not found."}, status=404)
+    except TooManyFieldsSent:
+        return JsonResponse({"error": "Too many query parameters."}, status=400)
+    except ValidationError as exc:
+        return JsonResponse({"error": exc.messages[0]}, status=400)
+    except (DatabaseError, InterfaceError):
+        return JsonResponse({"error": "Job history unavailable."}, status=503)
+
+
+def job_detail(request, job_id):
+    pk = _job_pk(job_id)
+    if pk is None:
         return JsonResponse({"error": "Job not found."}, status=404)
     try:
         if request.method == "DELETE":

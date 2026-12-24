@@ -47,12 +47,12 @@ with httpx.Client(base_url=ORIGIN, timeout=5, trust_env=False) as http:
     assets = Assets()
     assets.feed(home.text)
     assert assets.styles and assets.modules
-    assert {"create-dialog", "status-dialog", "delete-dialog"} <= assets.dialogs
+    assert {"create-dialog", "status-dialog", "delete-dialog", "history-dialog"} <= assets.dialogs
     assert assets.forms >= 3
     assert {"new-job", "change-status", "delete-job"} <= assets.buttons
     assert {"handoff", "brief-state", "brief-data", "brief-lead", "brief-examples"} <= assets.ids
     # Imported modules are served separately from the HTML entry point.
-    for path in assets.styles + assets.modules + ["/actions.js", "/handoff.js", "/report.js"]:
+    for path in assets.styles + assets.modules + ["/actions.js", "/handoff.js", "/report.js", "/history.js"]:
         url = urljoin(str(home.url), path)
         assert url.startswith(ORIGIN + "/")
         asset = http.get(url).raise_for_status()
@@ -67,6 +67,15 @@ with httpx.Client(base_url=ORIGIN, timeout=5, trust_env=False) as http:
     last = http.get(JOBS, params={"cursor": first["next_cursor"]}).raise_for_status().json()
     assert len(last["results"]) == 1 and last["next_cursor"] is None
     assert first["results"] + last["results"] == direct["results"]
+    for job in direct["results"]:
+        history = f"{JOBS}{job['id']}/history/"
+        newest = http.get(history, params={"limit": 1}).raise_for_status().json()
+        assert newest["job"] == job and newest["next_cursor"]
+        older = http.get(history, params={"cursor": newest["next_cursor"]}).raise_for_status().json()
+        assert older["job"] == job and older["next_cursor"] is None
+        events = newest["results"] + older["results"]
+        assert [row["status_type"] for row in events] == ["FAILED", "PENDING"]
+        assert events[0]["id"] != events[1]["id"]
     report = http.get("/api/handoff/").raise_for_status().json()
     start, end = (datetime.fromisoformat(report[field]) for field in ("start", "end"))
     assert start.utcoffset() == end.utcoffset() == timedelta(0)
@@ -79,4 +88,4 @@ with httpx.Client(base_url=ORIGIN, timeout=5, trust_env=False) as http:
         assert start <= datetime.fromisoformat(row["status_timestamp"]) < end
     assert {row["id"] for row in report["open_examples"]} == {row["id"] for row in direct["results"]}
     assert http.get("/mcp").status_code == 404
-    print("Frontend served HTML, CSS and JavaScript. Filtered pages and handoff matched Django. No MCP route.")
+    print("Frontend served HTML, CSS and JavaScript. Filtered pages, histories and handoff matched Django. No MCP route.")

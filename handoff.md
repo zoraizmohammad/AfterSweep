@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 4 · Step 25 PASS.** Morning handoff and independent explorer refresh verified. No open decisions or blockers.
-Next, the orchestrator awaits step 26. Step 19 remains skipped. Step 28 is scheduled for live agent evaluation and step 29 for performance experiments.
+**Phase 4 · Step 26 PASS.** Job history verified from the table and morning handoff. No open decisions or blockers.
+Next, the orchestrator awaits step 27, the Phase 4 review. Step 19 remains skipped. Step 28 is scheduled for live agent evaluation and step 29 for performance experiments.
 Resume with `git status -sb` and `git log -1 --oneline`.
 
 ## Progress
@@ -13,7 +13,7 @@ Resume with `git status -sb` and `git log -1 --oneline`.
 | 1. Engineering foundation | 1–3 | PASS · cold test and failure path verified |
 | 2. Jobs and first MCP read | 4–10 | PASS · two clean runs and live cursor challenge |
 | 3. Agent tools and skill | 11–20 | PASS · SDK, skill and client policy verified |
-| 4. Dashboard | 21–27 | In progress · morning handoff verified |
+| 4. Dashboard | 21–27 | In progress · status history verified |
 | 5. Evaluation and delivery | 28–34 | Pending |
 
 ## Delivery requirements to carry forward
@@ -829,3 +829,16 @@ The judge’s predeclared expectations and observations use PENDING/RUNNING/COMP
 - **20:18:48Z** Independent judge **PASS**. Verified empty, singular, recovered and older-only cases, 12 unavailable or invalid responses, stale race with abort bypassed, literal labels, mutation refresh and zero extra report requests for filters and pagination. Reviewed screenshots at 320, 390, 768 and 1376px. Evidence in /tmp/as25judge outside Git. Other browser engines untested.
 - **20:19:02Z** Restricted-PATH copy `make test` exited 0 with 44 Django tests, four MCP tests, 11 SDK sessions and expanded frontend smoke. No migration drift. At 20:19:10Z orchestrator verified cleanup of test containers and volumes and removed temporary as25.
 - **20:19:20Z** Active work to staged review was 201 seconds from 20:15:59Z counting parallel tasks once. Next, orchestrator commits locally and waits for step 26.
+
+### 2026-12-24 · P4 step 26 · Job status history
+
+- **20:23:04Z** Orchestrator inspected clean 22b8cda, instructions, checkpoint, model and cursor policy. Judge predeclared acceptance before implementation. By 20:23:41Z django_postgres and frontend_product agreed on job metadata, results and next_cursor. Orchestrator started temporary Colima as26 and isolated Compose projects. Eight offline watcher tests passed.
+- **20:23:47Z** Orchestrator bound table and example names by database ID in frontend/public/app.js and handoff.js. README.md explains the two entry points, recorded events and cursor semantics.
+- **20:24:17Z** Parallel work delivered backend/aftersweep/urls.py and backend/jobs/{views,queries}.py via django_postgres. A bounded ArraySubquery shares the latest-status statement snapshot. History uses its own signing salt and job scope. No migration or MCP change. Judge added backend/jobs/test_history.py and expanded dev/frontend_smoke.py.
+- **20:24:29Z** Orchestrator ran `python manage.py test jobs.test_history -v 2` in Compose. Six tests passed including 104 events across microsecond ties, cursor isolation and safe 503 handling.
+- **20:24:38Z** Orchestrator ran a rollback-only `manage.py shell` probe on 5,000 events tied at one instant. Page 100 at limit 50 returned the correct last 50 IDs in one statement. EXPLAIN ANALYZE showed job_status_latest for both latest status and the row comparison, with a bitmap scan and sort of 50 events on that page. Transaction rolled back. Evidence in /tmp/as26.5LXf4gZX/plan.log.
+- **20:24:48Z** Orchestrator built frontend_product's native drawer in frontend/public/{index.html,styles.css,history.js}. Reviewed desktop and narrow Chrome screenshots. The initial note called each event a change even for repeated states. At 20:25:17Z frontend_product clarified that repeated updates are recorded and execution is unconfirmed.
+- **20:25:44Z** Judge reran against shifted demo IDs via `uv run --offline --no-project --with playwright python`. Job #41 (101) completed after failure. Same-name #42 (102) showed two failures and remained failed until PATCH to Running. Job #47 (107) showed Completed #5160 ahead of Running #5159 at the identical timestamp. The handoff opened #44 directly after 26 unrelated jobs pushed it off page one.
+- **20:25:54Z** Independent judge **PASS**. Chrome 159 verified 53 events over three pages against PostgreSQL, reload after intervening mutation, expired cursor, deletion, 503 retry, keyboard focus, Escape and a delayed response with cancellation bypassed. Screenshots and test logs under /tmp/as26judge. Other browser engines untested.
+- **20:26:03Z** Orchestrator's repeat restricted-PATH copy `make test` exited 0. Both runs passed 50 Django tests, four MCP tests, 11 SDK sessions, migration and expanded proxy checks. At 20:26:07Z verified zero remaining test containers or volumes and removed as26.
+- **20:26:19Z** Active work to staged review was 195 seconds from 20:23:04Z counting parallel tasks once. Next, orchestrator commits locally and awaits step 27.
