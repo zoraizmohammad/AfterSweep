@@ -21,7 +21,10 @@ PostgreSQL, including rollback between the job and status inserts. A containeriz
 client creates and updates jobs through REST. It then initializes an MCP session
 over the Compose network, discovers both read tools, compares `list_jobs` with
 REST and checks `get_morning_handoff` against the jobs it created.
-The harness compares every job and status row before and after those reads.
+Only after those checks does the harness load the demo jobs into the same
+disposable database. It checks the combined report, reseeds and checks again.
+It compares job and status rows before and after each round of reads and
+verifies that both seeds preserve the original records.
 Tests publish no host ports and remove their own
 containers, network and database on exit. No host language runtime, `.env`,
 seed data, model or key is required.

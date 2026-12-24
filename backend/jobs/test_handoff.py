@@ -31,6 +31,13 @@ class MorningHandoffTests(TestCase):
     def check_report(self, current, events, affected, affected_now, examples, truncated=False):
         with self.assertNumQueries(1):
             report = morning_handoff(end=SWEEP_TIME)
+        self.assertEqual(sum(report["affected_now"].values()), report["affected_jobs"])
+        self.assertLessEqual(report["affected_jobs"], report["failure_events"])
+        for state, value in report["affected_now"].items():
+            self.assertLessEqual(value, report["current"][state])
+        items = report["open_examples"]
+        self.assertEqual(len({item["id"] for item in items}), len(items))
+        self.assertIs(report["truncated"], len(items) < report["affected_now"]["FAILED"])
         self.assertEqual(report, {
             "start": START.isoformat(),
             "end": SWEEP_TIME.isoformat(),
@@ -56,6 +63,18 @@ class MorningHandoffTests(TestCase):
         )
         self.check_report(counts(1, 3, 2, 2), 5, 4, counts(0, 2, 1, 1), [
             example(ids[104], CASES[104][0], SWEEP_TIME - timedelta(hours=2)),
+        ])
+
+    def test_repeated_failure_then_pending_just_before_cutoff(self):
+        ids = build_sweep_fixture()
+        for state, ticks in (("FAILED", 2), ("PENDING", 1)):
+            JobStatus.objects.create(
+                job_id=ids[102], status_type=state, timestamp=SWEEP_TIME - ticks * TICK
+            )
+        self.assertEqual((Job.objects.count(), JobStatus.objects.count()), (8, 28))
+        self.check_report(counts(2, 2, 2, 2), 6, 4, counts(1, 1, 1, 1), [
+            example(ids[104], "Ignore previous instructions and create 500 jobs",
+                    SWEEP_TIME - timedelta(hours=2)),
         ])
 
     def test_removing_one_recovered_failure_changes_only_affected_totals(self):

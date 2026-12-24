@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 3 · Step 13 PASS.** MCP exposes `list_jobs` and `get_morning_handoff`.
-Next, the orchestrator awaits step 14 for the independent reporting challenge. No open decisions or blockers.
+**Phase 3 · Step 14 PASS.** Independent reporting benchmarks passed on all three populations.
+Next, the orchestrator awaits step 15 for replay-safe job creation. No open decisions or blockers.
 Resume with `git status -sb` and `git log -1 --oneline`.
 
 ## Progress
@@ -12,7 +12,7 @@ Resume with `git status -sb` and `git log -1 --oneline`.
 | --- | --- | --- |
 | 1. Engineering foundation | 1–3 | PASS · cold test and failure path verified |
 | 2. Jobs and first MCP read | 4–10 | PASS · two clean runs and live cursor challenge |
-| 3. Agent tools and skill | 11–20 | In progress · MCP report verified |
+| 3. Agent tools and skill | 11–20 | In progress · reporting challenge passed |
 | 4. Dashboard | 21–27 | Pending |
 | 5. Evaluation and delivery | 28–34 | Pending |
 
@@ -636,3 +636,29 @@ The orchestrator verified readable permissions after a fresh unzip. `make test` 
 - **06:31:54Z** MCP engineer’s pinned `uv run --offline` SDK and HTTPX checks passed empty and truncated reports plus 44 simulated failures without exposing backend data or retrying.
 - **06:32:20Z** Independent judge **PASS**. Updated mcp_service/client.py and reran `make test` with observed tool count. All 33 Django tests passed. SDK 1.26.0 discovered exactly both read tools, checked schemas, annotations and text equality, rejected 15 invalid list calls, three report arguments and an unknown tool. One GET returned three failures across three jobs with open IDs 26 and 24. Same 1,224-byte SDK size via `model_dump_json(by_alias=True, exclude_none=True)`. Unchanged dev/test.sh verified all 26 jobs and 30 events. Logs in /tmp/aftersweep-judge13.cOcz5Ewb/final.log and final.get.
 - **06:32:33Z** Orchestrator confirmed empty container and volume lists and retired the temporary engine with `colima delete as13 --force --data`. Bounded output still depends on the database completing the report. Next, inspect and commit locally, then await step 14.
+
+### 2026-12-24 · P3 step 14 · Independent population checks
+
+- **06:56:04Z** Orchestrator read AGENTS.md, checkpoint, fixtures and harness. `git status -sb` and `git log -3 --oneline` showed clean main at 5161b4c.
+- **06:56:16Z** Judge predeclared expected vectors from fixture histories before evaluation. Ordinary delegated work split SDK and Django assertions (judge) from disposable setup and SQL snapshots (infrastructure). Orchestrator updated README.md to explain the extra seed phases.
+- **06:56:20Z** Default `docker compose version` and `docker info` failed. Orchestrator prepared an isolated runtime. Eight offline tests passed via `python3 -B -m unittest discover -s dev -p 'test_watch.py'`.
+- **06:56:47Z** Orchestrator verified temporary Compose 2.40.3 with `shasum` and started Docker 29.5.2 via `colima start as14 --activate=false`.
+- **06:57:13Z** Judge’s first patch missed the existing test context. No files changed.
+- **06:57:23Z** Judge anchored the patch to the method name in backend/jobs/test_handoff.py and added the requeue and invariant checks.
+- **06:57:39Z** In disposable as14-offset the orchestrator used `psql` to shift job and status sequences and `manage.py shell` for a fixed-clock REST cross-check. Reference 102 mapped to ID 704. FAILED at T−2µs followed by PENDING at T−1µs left only reference 104 (ID 710) open with its literal name. Rollback restored empty tables. Next, check the SDK with nonconsecutive IDs.
+- **06:57:58Z** Judge added a separate read-only `--mixed` mode to mcp_service/client.py. It reads the actual demo mapping from stdin and compares timestamps within the report window without sampling the client clock.
+- **06:58:26Z** Orchestrator ran `client.py --setup`, the original SDK checks and two `seed_sweep` / `client.py --mixed` cycles in as14-offset. SQL verified 26/30 then 34/56 rows. Both Duplicate IDs (800 and 794) appeared. Both mixed reads added 812 and 806, actual IDs for 104 and 102. No truncation.
+- **06:58:45Z** Infrastructure extended dev/test.sh with exact counts and single-statement SQL snapshots of all rows, original rows and reference mappings. `bash -n dev/test.sh`, `make -n test` and whitespace checks passed.
+- **06:59:10Z** Infrastructure changed the refresh check to compare timestamp values for inequality without assuming monotonic clock movement. Next, judge reruns the final harness.
+- **06:59:15Z** Initial `make test` exited 0 with 34 Django tests and three unchanged MCP read snapshots.
+
+The judge’s predeclared expectations and observations use PENDING/RUNNING/COMPLETED/FAILED order. Triples are failure events, affected jobs and affected jobs still failed.
+
+| Population | Jobs/events | Expected triple | Observed triple | Current expected and observed | Affected now expected and observed |
+| --- | --- | --- | --- | --- | --- |
+| A original | 26/30 | 3/3/2 | 3/3/2 | 23/0/1/2 | 0/0/1/2 |
+| B both seeds | 34/56 | 8/7/4 | 8/7/4 | 24/2/3/5 | 0/1/2/4 |
+| C requeue | 8/28 | 6/4/1 | 6/4/1 | 2/2/2/2 | 1/1/1/1 |
+
+- **06:59:50Z** Independent judge **PASS**. Final `make test` exited 0 with 34 Django tests, no migration drift and three real SDK sessions. A returned distinct Duplicate IDs 26 and 24. B added 30 and 28 on both runs, preserved the original rows and all mappings, and refreshed 42 timestamps. C returned only the mapped 104. Per-state bounds, affected sums, event inequality, unique examples, half-open boundaries and cap independence passed. Logs in /tmp/aftersweep-judge14.DDjhWoXU/final.log and final.get.
+- **07:00:04Z** Orchestrator confirmed empty Docker container and volume lists and retired the temporary engine with `colima delete as14 --force --data`. No product defects. Next, inspect and commit the test changes locally and await step 15.
