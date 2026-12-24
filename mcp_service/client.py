@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 import json
+import re
 import sys
 from datetime import UTC, datetime, timedelta
 
@@ -14,6 +15,9 @@ from mcp.client.streamable_http import streamable_http_client
 JOBS = "http://backend:8000/api/jobs/"
 MCP_URL = "http://mcp:8001/mcp"
 HANDOFF = "get_morning_handoff"
+CREATE = "create_pending_job"
+WRITE_NAME = "mcp-wing-23"
+WRITE_KEY = "227fa1ee-6003-40d5-9a6c-4621558b092d"
 STATUSES = {"PENDING", "RUNNING", "FAILED", "COMPLETED"}
 FIXTURE = [(f"Run {i}", ()) for i in range(23)] + [
     ("Duplicate", ("FAILED",)),
@@ -41,7 +45,7 @@ async def rest_page(http, **params):
     return response.json()
 
 
-def output_fields(schema, expected, node=None):
+def required_fields(schema, expected, node=None):
     node = schema if node is None else node
     if "$ref" in node:
         node = schema["$defs"][node["$ref"].removeprefix("#/$defs/")]
@@ -60,11 +64,11 @@ def check_list_schema(tool):
     cursor = fields["cursor"]
     assert cursor["type"] == "string" and cursor["minLength"] == 1 and cursor["maxLength"] == 256
     schema = tool.outputSchema
-    page = output_fields(schema, {"results", "next_cursor"})
+    page = required_fields(schema, {"results", "next_cursor"})
     assert {choice["type"] for choice in page["next_cursor"]["anyOf"]} == {"string", "null"}
     results = page["results"]
     assert results["type"] == "array" and results["maxItems"] == 50
-    job = output_fields(
+    job = required_fields(
         schema, {"id", "name", "created_at", "updated_at", "current_status"}, results["items"]
     )
     assert set(job["current_status"]["enum"]) == STATUSES
@@ -73,7 +77,7 @@ def check_list_schema(tool):
 def check_handoff_schema(tool):
     assert tool.inputSchema["properties"] == {}
     schema = tool.outputSchema
-    report = output_fields(schema, {
+    report = required_fields(schema, {
         "start", "end", "current", "failure_events", "affected_jobs",
         "affected_now", "open_examples", "truncated",
     })
@@ -82,30 +86,50 @@ def check_handoff_schema(tool):
     for key in ("failure_events", "affected_jobs"):
         assert report[key]["type"] == "integer" and report[key]["minimum"] == 0
     for key in ("current", "affected_now"):
-        states = output_fields(schema, STATUSES, report[key])
+        states = required_fields(schema, STATUSES, report[key])
         assert all(v["type"] == "integer" and v["minimum"] == 0 for v in states.values())
     examples = report["open_examples"]
     assert examples["type"] == "array" and examples["maxItems"] == 5
-    item = output_fields(schema, {"id", "name", "status_timestamp"}, examples["items"])
+    item = required_fields(schema, {"id", "name", "status_timestamp"}, examples["items"])
     assert item["id"]["minimum"] == 1 and item["name"]["maxLength"] == 120
     assert item["status_timestamp"]["format"] == "date-time"
+
+
+def check_create_schema(tool):
+    fields = required_fields(tool.inputSchema, {"name", "request_id"})
+    assert fields["name"]["type"] == fields["request_id"]["type"] == "string"
+    assert fields["name"]["minLength"] == 1
+    assert fields["request_id"]["minLength"] == fields["request_id"]["maxLength"] == 36
+    pattern = fields["request_id"]["pattern"]
+    assert re.search(pattern, WRITE_KEY)
+    for bad_id in (WRITE_KEY.upper(), WRITE_KEY.replace("-", ""), "x" + WRITE_KEY, WRITE_KEY + "x"):
+        assert not re.search(pattern, bad_id)
+    result = required_fields(tool.outputSchema, {"id", "name", "current_status", "replayed"})
+    assert result["id"]["type"] == "integer" and result["id"]["minimum"] == 1
+    assert result["name"]["type"] == "string" and result["name"]["maxLength"] == 120
+    assert set(result["current_status"]["enum"]) == STATUSES
+    assert result["replayed"]["type"] == "boolean"
 
 
 async def check_discovery(session):
     listing = await session.list_tools()
     tools = {tool.name: tool for tool in listing.tools}
-    assert not listing.nextCursor and len(listing.tools) == 2
-    assert set(tools) == {"list_jobs", HANDOFF}
+    assert not listing.nextCursor and len(listing.tools) == 3
+    assert set(tools) == {"list_jobs", HANDOFF, CREATE}
     for tool in tools.values():
-        assert tool.description and "untrusted" in tool.description.lower()
         hints = tool.annotations
-        assert hints.readOnlyHint and hints.idempotentHint
+        assert hints.readOnlyHint is (tool.name != CREATE) and hints.idempotentHint is True
         assert hints.destructiveHint is False and hints.openWorldHint is False
         schema = tool.inputSchema
         assert schema["type"] == "object" and schema["additionalProperties"] is False
-        assert not schema.get("required")
+        assert tool.description and "untrusted" in tool.description.lower()
+        if tool.name == CREATE:
+            assert "explicit" in tool.description.lower() and "request_id" in tool.description
+        else:
+            assert not schema.get("required")
     check_list_schema(tools["list_jobs"])
     check_handoff_schema(tools[HANDOFF])
+    check_create_schema(tools[CREATE])
     return len(listing.tools)
 
 
@@ -224,7 +248,63 @@ async def check_handoff(session, failed, demo_ids):
     print("Rejected three unexpected handoff arguments and an unknown tool")
 
 
-async def main(setup_only, demo_ids):
+async def check_write(session, http):
+    async def jobs_by_id():
+        page = await rest_page(http, limit=50)
+        rows = {row["id"]: row for row in page["results"]}
+        assert page["next_cursor"] is None and len(rows) == len(page["results"])
+        return rows
+
+    async def reject(arguments):
+        result = await session.call_tool(CREATE, arguments)
+        assert result.isError and not result.structuredContent, "Expected a creation error"
+        assert len(result.content) == 1 and result.content[0].type == "text"
+        return result.content[0].text.lower()
+
+    before = await jobs_by_id()
+    assert len(before) == 34
+    args = {"name": WRITE_NAME, "request_id": WRITE_KEY}
+    invalid = [{}, {"name": WRITE_NAME}, {"request_id": WRITE_KEY}]
+    for name in (None, 1, True, [], {}, "", " \t\n", "a\0b", "x" * 121):
+        invalid.append(args | {"name": name})
+    for key in (None, 1, True, "", "invalid", WRITE_KEY.upper(), WRITE_KEY.replace("-", ""),
+                " " + WRITE_KEY, WRITE_KEY + "\n", "{" + WRITE_KEY + "}"):
+        invalid.append(args | {"request_id": key})
+    extras = {
+        "status_type": "RUNNING", "current_status": "PENDING", "id": 1, "command": "run",
+        "batch": [{"name": "next"}], "method": "POST", "url": JOBS, "headers": {},
+        "confirmation": True, "confirmed": True, "extra": None,
+    }
+    invalid.extend(args | {key: value} for key, value in extras.items())
+    for arguments in invalid:
+        assert await reject(arguments)
+    assert await jobs_by_id() == before
+
+    # The 120-character bound applies after stripping surrounding whitespace.
+    padded = args | {"name": " " * 120 + WRITE_NAME + "\t"}
+    created = checked_content(await session.call_tool(CREATE, padded))
+    assert created["replayed"] is False
+    after = await jobs_by_id()
+    new = after.keys() - before.keys()
+    assert new == {created["id"]} and len(after) == 35
+    assert all(after[pk] == row for pk, row in before.items())
+    job = after[created["id"]]
+    assert job["name"] == WRITE_NAME and job["current_status"] == "PENDING"
+    assert created == {
+        "id": job["id"], "name": WRITE_NAME, "current_status": "PENDING", "replayed": False,
+    }
+
+    replay = checked_content(await session.call_tool(CREATE, args))
+    assert replay == created | {"replayed": True} and replay["replayed"] is True
+    assert await jobs_by_id() == after
+    conflict = await reject(args | {"name": "mcp-wing-24"})
+    assert "conflict" in conflict or "different" in conflict
+    assert await jobs_by_id() == after
+    print(f"{CREATE} created and replayed PENDING job {job['id']}, "
+          f"rejected {len(invalid)} invalid calls and one name conflict")
+
+
+async def main(setup_only, demo_ids, write_only):
     async with asyncio.timeout(30), httpx.AsyncClient(timeout=5, trust_env=False) as http:
         if setup_only:
             return await setup(http)
@@ -239,6 +319,8 @@ async def main(setup_only, demo_ids):
                 assert result.serverInfo.name == "AfterSweep" and session_id()
                 count = await check_discovery(session)
                 print(f"MCP initialized, server=AfterSweep protocol={result.protocolVersion} tools={count}")
+                if write_only:
+                    return await check_write(session, http)
                 if demo_ids is None:
                     failed = await check_pages(session, http)
                 else:
@@ -253,8 +335,9 @@ if __name__ == "__main__":
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--setup", action="store_true", help="populate an isolated test project")
     modes.add_argument("--mixed", action="store_true", help="read demo reference IDs as JSON on stdin")
+    modes.add_argument("--write", action="store_true", help="check one keyed MCP creation and retry")
     args = parser.parse_args()
     mapping = json.load(sys.stdin) if args.mixed else None
     if args.mixed:
         assert isinstance(mapping, dict)
-    asyncio.run(main(args.setup, mapping))
+    asyncio.run(main(args.setup, mapping, args.write))

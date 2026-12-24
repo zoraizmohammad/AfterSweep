@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 3 · Step 15 PASS.** Optional UUID receipts protect REST job creation across retries.
-Next, the orchestrator awaits step 16 for guarded MCP creation. No open decisions or blockers.
+**Phase 3 · Step 16 PASS.** MCP exposes two reads and one keyed pending-job creation tool.
+Next, the orchestrator awaits step 17 for agent write safety evaluation. No open decisions or blockers.
 Resume with `git status -sb` and `git log -1 --oneline`.
 
 ## Progress
@@ -12,7 +12,7 @@ Resume with `git status -sb` and `git log -1 --oneline`.
 | --- | --- | --- |
 | 1. Engineering foundation | 1–3 | PASS · cold test and failure path verified |
 | 2. Jobs and first MCP read | 4–10 | PASS · two clean runs and live cursor challenge |
-| 3. Agent tools and skill | 11–20 | In progress · retry-safe REST creation |
+| 3. Agent tools and skill | 11–20 | In progress · MCP creation verified |
 | 4. Dashboard | 21–27 | Pending |
 | 5. Evaluation and delivery | 28–34 | Pending |
 
@@ -676,3 +676,19 @@ The judge’s predeclared expectations and observations use PENDING/RUNNING/COMP
 - **17:34:04Z** Orchestrator held a PostgreSQL row lock via psycopg and observed two waiting HTTP handlers via pg_stat_activity before releasing it. A retry queued behind PATCH returned COMPLETED. Behind DELETE it returned 410.
 - **17:34:48Z** Independent judge **PASS**. Seven tests in backend/jobs/test_creation_receipts.py verified PostgreSQL constraints, unkeyed compatibility, distinct keys, 29 invalid inputs, both RUNNING and COMPLETED replays, conflict and deletion. Injecting a post-save failure after PENDING rolled back all three rows and the retry succeeded. Separate sessions synchronized via pg_blocking_pids returned 201/200 and 201/409 with exactly one job, status and receipt each. Final `make test` passed 41 Django tests, migration checks and three SDK sessions. Log in /tmp/aftersweep-judge15.cH41FYhi/final.log.
 - **17:35:00Z** Orchestrator confirmed empty container and volume lists and retired temporary Compose and Colima via `colima delete as15 --force --data`. One shared namespace and unlimited permanent receipt growth remain local demo limitations. Next, inspect and commit locally, then await step 16.
+
+### 2026-12-24 · P3 step 16 · Pending job creation through MCP
+
+- **17:35:26Z** Orchestrator read AGENTS.md, checkpoint, keyed Django service and views, MCP registry and harness. `git status -sb` and `git log -3 --oneline` showed clean main at 9d79247.
+- **17:35:36Z** Judge predeclared three tools by name, individual annotations and one authorized database addition after the read checks. Ordinary MCP, infrastructure and judge tasks ran in parallel.
+- **17:35:39Z** Default `docker compose version` and `docker info` failed. Orchestrator prepared a temporary runtime. Eight offline tests passed via `python3 -B -m unittest discover -s dev -p 'test_watch.py'`.
+- **17:36:19Z** Orchestrator verified temporary Compose 2.40.3 via `shasum` and started Docker 29.5.2 with `colima start as16 --activate=false`. README.md documents the explicit request, client approvals and same-key retry policy.
+- **17:37:03Z** MCP engineer added create_pending_job in mcp_service/server.py. A strict name and UUID go to one fixed Django POST. A valid replay can return a later state. No execution, arbitrary targets, auto-retries or confirmation field. Pinned offline schema checks passed.
+- **17:37:13Z** Infrastructure extended dev/test.sh snapshots with receipts. Only the final write comparison excludes the expected addition while still counting all rows. `bash -n dev/test.sh` and `make -n test` passed.
+- **17:37:14Z** Judge updated mcp_service/client.py with separate `--write` SDK checks and strict catalog validation.
+- **17:37:22Z** Orchestrator used `docker compose exec -T mcp python -` with a temporary HTTP stub. Six unsupported fields made zero requests. Verified POST path, name-only body and UUID header. 400, 409 and 410 were distinct. Timeout, redirect, 503 and malformed success responses disclosed no private details and advised same-ID/name retry. A caller-initiated retry sent identical data and returned the simulated RUNNING replay. Removed as16-probe.
+- **17:37:47Z** MCP engineer's pinned offline `uv run` SDK and HTTPX probes rejected 40 invalid inputs without HTTP. Padded names, all four replay states and 36 uncertain outcomes passed.
+- **17:37:52Z** Judge’s first `make test` exited 2. The SDK write stream shadowed the client’s mode flag. The 34-job precondition failed during the 26-job read before any tool write. Only fixture POSTs occurred. Cleanup succeeded.
+- **17:38:06Z** Judge renamed the flag to write_only, passed `git diff --check` and reran the same suite. Logs in /tmp/aftersweep-judge16.AXo9y9R7/{step16,corrected16}.log.
+- **17:38:30Z** Judge **PASS**. Corrected `make test` exited 0 with 41 Django tests, no migration drift and four network SDK sessions. All three tools passed name, schema and annotation checks. Read snapshots matched. The 33 invalid calls produced zero POSTs. Creation, replay and conflict returned 201/200/409. Job 35 remained PENDING with replayed false then true. SQL verified 34/56/0 → 35/57/1 jobs/events/receipts, all older rows and mappings unchanged.
+- **17:38:46Z** Orchestrator matched `shasum` to the tested files, verified empty Docker container and volume lists and retired temporary Compose and Colima. Tool descriptions cannot establish human consent. Next, inspect and commit locally, then await step 17.
