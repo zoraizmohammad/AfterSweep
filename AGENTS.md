@@ -27,6 +27,20 @@ Use the [project roles](.codex/agents/). If custom roles are unavailable, delega
 
 Engineers own their component tests. Workers never delegate, integrate, edit the handoff, stage or commit.
 
+## Decisions that need the user
+
+Workers report consequential design choices, execution blockers and safety questions to the orchestrator. Include options, a recommendation, tradeoffs and which work can proceed. Resolve routine details within the agreed scope.
+
+The orchestrator checks existing decisions and open questions first. For a genuine unresolved decision, assign the next unused ID and append one standalone line to the history, for example `ALERT Q001 P1 DESIGN`. Use exactly one space between fields. IDs run from Q001 to Q999, phases from P1 to P5 and categories are DESIGN, BLOCKER or SAFETY.
+
+Ask the user once in chat with the ID, options, recommendation, impact and independent work. Pause only dependent steps. On resume, keep an open question pending without asking again. Silence never grants approval. After the answer, append a standalone line such as `RESOLVED Q001`, record the decision and route the next action to its owner. Keep examples out of the history. The optional watcher only signals that a question exists.
+
+## Resuming work
+
+Only the orchestrator writes `handoff.md`. Refresh the short checkpoint at the top with current progress, open IDs, blockers and next owner. Check it against Git and the chronological record before resuming.
+
+Append an entry for each material step with the observed timestamp and time zone, phase and step, worker, scope and dependencies, decisions and reasons, changed paths, commands run, results, blockers, supporting evidence and next action with owner. Workers supply these details when reporting. Log a failure and its correction separately. Preserve prior entries and mark missing facts unknown. Keep original transcripts separately and exclude credentials from records.
+
 ## Git
 
 - Only the orchestrator stages and commits. Review `git diff --cached` and run `git diff --cached --check` before each commit.
