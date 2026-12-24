@@ -238,11 +238,43 @@ curl -i http://127.0.0.1:8000/api/jobs/ \
 
 HTTP 201 returns the job's `id`, trimmed `name` (`Wing sweep`), `created_at`,
 `updated_at` and `current_status` (`PENDING`). The job and its initial history
-entry commit together. Reusing a name creates a distinct job.
+entry commit together. Without an idempotency key, repeating the request
+creates a distinct job.
 
 Names must contain 1–120 characters after trimming. Invalid JSON, invalid names
 and extra fields (including an initial status) return 400. Use `application/json`
 to avoid a 415 response.
+
+### Retry a creation safely
+
+Generate a fresh UUID for each intended job and save it before sending the
+first request. If the response is lost, repeat the same POST with the same
+key and name. For example, send this request twice to observe a replay.
+
+```sh
+curl -i http://127.0.0.1:8000/api/jobs/ \
+  -H 'Content-Type: application/json' \
+  -H 'Idempotency-Key: 9435db7a-6a6b-417a-9b80-27d743ccdd68' \
+  -d '{"name":"Wing sweep"}'
+```
+
+| Request | Result |
+| --- | --- |
+| New key | 201 with the job fields and `"replayed": false`. |
+| Same key and name after trimming | 200 with `"replayed": true`, the original ID and the job's current status. No status is added. |
+| Same key and different name | 409. Case and internal whitespace matter. |
+| Key for a deleted job | 410. The job stays deleted. |
+| Empty key or UUID outside the lowercase hyphenated format | 400. |
+
+PostgreSQL enforces a unique receipt key. The receipt, job and initial status
+commit together. A failed transaction leaves the key available for retry.
+Different keys can create jobs with identical names.
+
+This local single-user installation shares one key namespace. Receipts
+never expire so delayed retries remain safe. Deletion clears the job link
+and leaves only the key. Each distinct successful key adds a permanent row,
+so storage can grow without bound. A shared deployment would need caller
+isolation, quotas and an explicit retry window before expiring receipts.
 
 ## Change status or delete a job
 

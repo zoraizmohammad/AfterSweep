@@ -8,7 +8,13 @@ from django.http import HttpResponse, JsonResponse
 from .handoff import morning_handoff
 from .models import Job
 from .queries import job_data, list_jobs
-from .services import append_status, create_job, delete_job
+from .services import (
+    CreatedJobDeleted,
+    IdempotencyConflict,
+    append_status,
+    create_or_replay_job,
+    delete_job,
+)
 
 
 def _unique_fields(pairs):
@@ -65,12 +71,20 @@ def jobs(request):
             return _method_not_allowed("GET, POST")
         if request.content_type != "application/json":
             return JsonResponse({"error": "Expected application/json."}, status=415)
-        job = create_job(_json_field(request, "name"))
+        key = request.headers.get("Idempotency-Key")
+        job, replayed = create_or_replay_job(_json_field(request, "name"), key)
+    except IdempotencyConflict:
+        return JsonResponse({"error": "Key used for a different job name."}, status=409)
+    except CreatedJobDeleted:
+        return JsonResponse({"error": "The original job was deleted."}, status=410)
     except TooManyFieldsSent:
         return JsonResponse({"error": "Too many query parameters."}, status=400)
     except ValidationError as exc:
         return JsonResponse({"error": exc.messages[0]}, status=400)
-    return JsonResponse(job_data(job), status=201)
+    data = job_data(job)
+    if key is not None:
+        data["replayed"] = replayed
+    return JsonResponse(data, status=200 if replayed else 201)
 
 
 def job_detail(request, job_id):

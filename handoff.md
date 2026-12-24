@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 3 · Step 14 PASS.** Independent reporting benchmarks passed on all three populations.
-Next, the orchestrator awaits step 15 for replay-safe job creation. No open decisions or blockers.
+**Phase 3 · Step 15 PASS.** Optional UUID receipts protect REST job creation across retries.
+Next, the orchestrator awaits step 16 for guarded MCP creation. No open decisions or blockers.
 Resume with `git status -sb` and `git log -1 --oneline`.
 
 ## Progress
@@ -12,7 +12,7 @@ Resume with `git status -sb` and `git log -1 --oneline`.
 | --- | --- | --- |
 | 1. Engineering foundation | 1–3 | PASS · cold test and failure path verified |
 | 2. Jobs and first MCP read | 4–10 | PASS · two clean runs and live cursor challenge |
-| 3. Agent tools and skill | 11–20 | In progress · reporting challenge passed |
+| 3. Agent tools and skill | 11–20 | In progress · retry-safe REST creation |
 | 4. Dashboard | 21–27 | Pending |
 | 5. Evaluation and delivery | 28–34 | Pending |
 
@@ -662,3 +662,17 @@ The judge’s predeclared expectations and observations use PENDING/RUNNING/COMP
 
 - **06:59:50Z** Independent judge **PASS**. Final `make test` exited 0 with 34 Django tests, no migration drift and three real SDK sessions. A returned distinct Duplicate IDs 26 and 24. B added 30 and 28 on both runs, preserved the original rows and all mappings, and refreshed 42 timestamps. C returned only the mapped 104. Per-state bounds, affected sums, event inequality, unique examples, half-open boundaries and cap independence passed. Logs in /tmp/aftersweep-judge14.DDjhWoXU/final.log and final.get.
 - **07:00:04Z** Orchestrator confirmed empty Docker container and volume lists and retired the temporary engine with `colima delete as14 --force --data`. No product defects. Next, inspect and commit the test changes locally and await step 15.
+
+### 2026-12-24 · P3 step 15 · Retry-safe job creation
+
+- **17:31:23Z** Orchestrator read AGENTS.md, checkpoint, models, services, views and tests. `git status -sb` and `git log -3 --oneline` showed clean main at 9157835.
+- **17:31:36Z** Judge predeclared schema, HTTP, rollback, persistence and separate-connection races. Ordinary Django and judge tasks ran in parallel. Default `docker compose version` and `docker info` failed.
+- **17:32:00Z** Orchestrator verified temporary Compose 2.40.3 via `shasum` and started Docker 29.5.2 with `colima start as15 --activate=false`. Eight offline watcher tests passed via `python3 -B -m unittest discover -s dev -p 'test_watch.py'`.
+- **17:32:28Z** Orchestrator ran `git archive 9157835`, Compose and `manage.py seed_sweep` in disposable as15-live. Saved 42 existing rows via `pg_dump` for upgrade comparison. README.md documents lowercase hyphenated UUIDs, keyed replay flags and single-user storage tradeoffs.
+- **17:33:06Z** Django engineer updated backend/jobs/{models,services,views}.py and generated 0004_creation_receipt.py with pinned offline `manage.py makemigrations jobs`. Django check passed. Migration history verification awaited the live database.
+- **17:33:33Z** Django engineer's mocked client checks passed. The service validates once and uses PostgreSQL UUID uniqueness with Django get_or_create inside the job and PENDING transaction. Memory-only keys would disappear on restart. Unique names would reject legitimate duplicates. Replays lock the job before rereading its state. SET_NULL keeps the key indefinitely after deletion without copying names or history. Expiry would permit delayed duplicate creation.
+- **17:33:40Z** Orchestrator verified `showmigrations jobs` and compared pre/post-upgrade dumps with `cmp`. All 42 rows matched. After discarding a 201 body and recreating the backend container, HTTP retry returned 200 for ID 9, then RUNNING after PATCH. Conflict returned 409. DELETE left one unlinked receipt and retry returned 410.
+- **17:34:00Z** Judge's first `make test` passed 41 tests. Next, extend malformed body and schema checks.
+- **17:34:04Z** Orchestrator held a PostgreSQL row lock via psycopg and observed two waiting HTTP handlers via pg_stat_activity before releasing it. A retry queued behind PATCH returned COMPLETED. Behind DELETE it returned 410.
+- **17:34:48Z** Independent judge **PASS**. Seven tests in backend/jobs/test_creation_receipts.py verified PostgreSQL constraints, unkeyed compatibility, distinct keys, 29 invalid inputs, both RUNNING and COMPLETED replays, conflict and deletion. Injecting a post-save failure after PENDING rolled back all three rows and the retry succeeded. Separate sessions synchronized via pg_blocking_pids returned 201/200 and 201/409 with exactly one job, status and receipt each. Final `make test` passed 41 Django tests, migration checks and three SDK sessions. Log in /tmp/aftersweep-judge15.cH41FYhi/final.log.
+- **17:35:00Z** Orchestrator confirmed empty container and volume lists and retired temporary Compose and Colima via `colima delete as15 --force --data`. One shared namespace and unlimited permanent receipt growth remain local demo limitations. Next, inspect and commit locally, then await step 16.

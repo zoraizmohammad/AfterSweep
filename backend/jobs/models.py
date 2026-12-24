@@ -35,6 +35,11 @@ class DemoJob(models.Model):
     job = models.OneToOneField(Job, on_delete=models.CASCADE)
 
 
+class CreationReceipt(models.Model):
+    key = models.UUIDField(primary_key=True)
+    job = models.OneToOneField(Job, null=True, on_delete=models.SET_NULL)
+
+
 class StatusType(models.TextChoices):
     PENDING = "PENDING"
     RUNNING = "RUNNING"
