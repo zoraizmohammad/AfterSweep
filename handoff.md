@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 2 · Step 6 PASS.** GET pagination and current-status filtering are verified.
-Next, the orchestrator awaits step 7. No open decisions. The temporary engine is gone.
+**Phase 2 · Step 7 PASS.** The only MCP tool is read-only `list_jobs`. No open decisions.
+Next, the orchestrator awaits step 8. The temporary Docker engine is gone.
 Resume with `git status -sb` and `git log -1 --oneline`.
 
 ## Progress
@@ -11,7 +11,7 @@ Resume with `git status -sb` and `git log -1 --oneline`.
 | Phase | Prompts | State |
 | --- | --- | --- |
 | 1. Engineering foundation | 1–3 | PASS · cold test and failure path verified |
-| 2. Jobs and first MCP read | 4–10 | In progress · job pagination |
+| 2. Jobs and first MCP read | 4–10 | In progress · first MCP read |
 | 3. Agent tools and skill | 11–20 | Pending |
 | 4. Dashboard | 21–27 | Pending |
 | 5. Evaluation and delivery | 28–34 | Pending |
@@ -338,3 +338,63 @@ The Django engineer caught `TooManyFieldsSent` in `backend/jobs/views.py`. The s
 ### 2026-12-24T05:26:00Z · P2 step 6 · Checkpoint
 
 The orchestrator inspected `git diff --cached` and ran `git diff --cached --check`. `colima delete as-step6 --force --data` and removal of the temporary Compose binary restored the previous environment. The host still needs Docker and Compose v2. Sparse status filters remain expensive and no million-row latency measurements were taken. Local cursors require a fresh first page after a restart. No blockers. Next, commit locally and wait for step 7.
+
+### 2026-12-24T05:33:57Z · P2 step 7 · Preflight
+
+The orchestrator read the project notes, REST query, MCP service and harness. `git status -sb` and `git log -1 --oneline` showed clean main at `c058648`. `docker compose version` was unavailable on the default host. No edits. Next, the orchestrator provisions a separate engine.
+
+### 2026-12-24T05:34:06Z · P2 step 7 · Network acceptance criteria
+
+The judge reviewed the notes and specified real initialization, discovery, structured tool calls, REST parity, invalid input, literal untrusted names, database comparison and failure propagation. No files changed. The orchestrator assigned separate server, client and shell files to the MCP engineer, judge and infrastructure engineer in parallel via ordinary tasks. The server will use the existing GET endpoint so Django alone owns cursor signing and queries.
+
+### 2026-12-24T05:34:42Z · P2 step 7 · Runtime restored
+
+The orchestrator verified Compose v2.40.3 using `shasum -a 256 -c sum` and started `colima start as-step7 --activate=false --cpu 2 --memory 3 --disk 12`. `docker version` showed 29.5.2 and `docker image ls` was empty. `python3 -B -m unittest discover -s dev -p 'test_watch.py'` passed all eight checks. No repository runtime changes. Next, the judge tests the complete network path.
+
+### 2026-12-24T05:35:24Z · P2 step 7 · Database comparison
+
+Infrastructure updated `dev/test.sh`. REST setup runs before the first PostgreSQL snapshot. Each snapshot uses one ordered `psql` statement for all job and event columns. Comparisons include values and counts. Only counts print. `bash -n dev/test.sh`, `make -n test`, `git diff --check` and ten mocked shell cases passed, including same-count edits and SQL failures. No blockers. Next, the judge verifies both snapshots around network reads.
+
+### 2026-12-24T05:35:28Z · P2 step 7 · User guidance
+
+The orchestrator updated `README.md` to explain discovery, filter inheritance, limits and the boundary between untrusted names and instructions. `git diff --check` passed. No model behavior has been evaluated. Next, the orchestrator checks the actual SDK response before documenting its shape.
+
+### 2026-12-24T05:35:42Z · P2 step 7 · Read-only server
+
+The MCP engineer updated `mcp_service/server.py` with a closed input schema and bounded page schema. Strict validation on the raw SDK arguments avoids coercing strings or discarding extra fields. The tool issues only a GET to a fixed internal URL. `uv run --offline --no-project --python 3.12 --with-requirements mcp_service/requirements.txt python -B -` confirmed schema generation and annotations. Next, the judge exercises the transport.
+
+### 2026-12-24T05:35:46Z · P2 step 7 · SDK fixture
+
+The judge updated `mcp_service/client.py` with REST setup, discovery, cross-transport cursor checks, literal names and invalid calls. AST parsing and `git diff --check` passed. No production imports or credentials. Next, the judge runs `make test` and injects a failing tool assertion in an isolated copy.
+
+### 2026-12-24T05:35:57Z · P2 step 7 · Response boundary probe
+
+The orchestrator started `docker compose -p as7-bound -f docker-compose.yml up --build --wait --wait-timeout 90` separately. The probe uses an actual network client, starting empty and then creating 51 maximum-length names through REST. No tracked edits. Next, inspect the SDK output and continuation after invalid calls.
+
+### 2026-12-24T05:36:12Z · P2 step 7 · Transport-independent checks
+
+The MCP engineer ran a supplemental pinned `uv run --offline` SDK check with mocked HTTP. The server rejected 27 invalid inputs and handled 14 invalid backend outcomes without echoing the payload. `git diff --check` passed. No edits or blockers. The judge owns the separate network test.
+
+### 2026-12-24T05:36:20Z · P2 step 7 · Observed SDK result
+
+The orchestrator ran `docker compose exec -T mcp python -` using a real HTTP ClientSession. Discovery listed only list_jobs. Empty success contained isError false, structuredContent with empty results and null next_cursor, and a text block containing the same page as JSON. After 51 REST creates the first 50 rows with 120 emoji per name produced 126,410 bytes of serialized SDK result JSON. Five invalid calls returned errors and the cursor still retrieved the final row. The disposable stack was removed. Next, the orchestrator records the result and its limits in the README.
+
+### 2026-12-24T05:36:33Z · P2 step 7 · Initial network run
+
+The judge ran `make test` starting at 05:36:01Z. Exit 0. All 19 Django tests passed. The network SDK negotiated protocol 2025-11-25 and discovered only list_jobs. IDs, names, timestamps and current states matched across the default 25+1 pages. Filtered cursors worked in both directions. Fifteen invalid calls returned errors. PostgreSQL snapshots matched for all 26 jobs and 30 status rows. No blockers. Next, the judge tests failure propagation.
+
+### 2026-12-24T05:36:39Z · P2 step 7 · Failure check setup
+
+The judge added an assertion-mode guard in `mcp_service/client.py` to prevent an optimized interpreter from silently skipping checks. The orchestrator documented the SDK result shape in `README.md`. Only in a disposable copy, the judge inverted the assertion comparing the actual SDK results to REST and started `make test`. Next, the judge checks the exception, exit status and cleanup.
+
+### 2026-12-24T05:37:00Z · P2 step 7 · Deliberate assertion failure
+
+The judge’s disposable `make test` reached the real SDK call after 19 Django tests and session initialization. It raised `AssertionError: deliberate inverted MCP page assertion`. Recipe exit 1 yielded Make exit 2 after scoped cleanup. No repository edits or leftover test resources. Next, the judge reruns the unmodified staged suite.
+
+### 2026-12-24T05:37:30Z · P2 step 7 · Independent verdict
+
+**PASS for step 7.** The judge ran the original `make test` again from 05:37:04Z to 05:37:25Z. Exit 0, no migration drift, 19 Django tests passed, one MCP tool discovered and 15 invalid calls rejected. Each successful response had structuredContent with results and next_cursor plus one matching JSON text block. An instruction-like name remained literal. PostgreSQL matched across all 26 jobs and 30 history rows. No test resources remained after any run. No edits. Actual agent tool selection, pagination, interpretation and resistance to misleading names remain untested. Next, the orchestrator closes this step.
+
+### 2026-12-24T05:37:42Z · P2 step 7 · Checkpoint
+
+The orchestrator reviewed `git diff --cached`, ran `git diff --cached --check` and updated this handoff. `colima delete as-step7 --force --data` removed the temporary engine. Removed its temporary Compose binary and verified the previous stopped profile via `colima list`. The default host still needs Docker and Compose v2. No unresolved blockers. Next, commit locally and wait for step 8.
