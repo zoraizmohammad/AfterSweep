@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 2 · Step 8 PASS.** Repeatable overnight sweep and fixed fixture verified.
-Next, the orchestrator awaits step 9. No open decisions. The temporary engine is gone.
+**Phase 2 · Step 9 PASS.** Internal morning report verified on PostgreSQL. MCP still exposes only list_jobs.
+Next, the orchestrator awaits step 10 and the phase review. No open decisions or blockers. The temporary engine is gone.
 Resume with `git status -sb` and `git log -1 --oneline`.
 
 ## Progress
@@ -11,7 +11,7 @@ Resume with `git status -sb` and `git log -1 --oneline`.
 | Phase | Prompts | State |
 | --- | --- | --- |
 | 1. Engineering foundation | 1–3 | PASS · cold test and failure path verified |
-| 2. Jobs and first MCP read | 4–10 | In progress · overnight sweep data |
+| 2. Jobs and first MCP read | 4–10 | In progress · morning handoff query |
 | 3. Agent tools and skill | 11–20 | Pending |
 | 4. Dashboard | 21–27 | Pending |
 | 5. Evaluation and delivery | 28–34 | Pending |
@@ -454,3 +454,65 @@ The orchestrator ran `docker compose exec -T mcp python -` using a real SDK Clie
 ### 2026-12-24T05:41:51Z · P2 step 8 · Checkpoint
 
 The orchestrator reviewed `git diff --cached` and ran `git diff --cached --check`. Scoped `docker compose down --volumes --rmi local` removed only the temporary judge project. Docker listed no containers or volumes. `colima delete as-step8 --force --data` retired the review engine and the temporary Compose binary was removed. The default host still needs Docker and Compose v2. Reseeding replaces all demo histories, including manual changes to those demo jobs. No blockers. Next, commit locally and wait for step 9.
+
+### 2026-12-24T05:48:10Z · P2 step 9 · Scope
+
+The orchestrator read AGENTS.md, the handoff checkpoint, delivery requirements and latest history. `git status -sb` and `git log -2 --oneline` showed clean main at befb22b. Reviewed the models, queries, fixed sweep and test harness. The report stays inside Django. Next, the independent judge defines results before coding.
+
+### 2026-12-24T05:48:20Z · P2 step 9 · Expected results
+
+The judge read the fixed fixture and specified these answers before production work. Vectors use PENDING, RUNNING, COMPLETED, FAILED. Examples use fixture references.
+
+| Case | Events | Affected | Current | Affected now | Open in order |
+| --- | --- | --- | --- | --- | --- |
+| A baseline | 5 | 4 | 1,2,2,3 | 0,1,1,2 | 104,102 |
+| B 102 runs at T − 1µs | 5 | 4 | 1,3,2,2 | 0,2,1,1 | 104 |
+| C remove only 101’s failure | 4 | 3 | 1,2,2,3 | 0,1,0,2 | 104,102 |
+
+No examples truncated in A–C. Also check boundaries, ties, empty data and six open jobs. With no custom role selector, the orchestrator assigned ordinary parallel tasks to the Django engineer for the query and the judge for acceptance tests.
+
+### 2026-12-24T05:48:26Z · P2 step 9 · Host check blocked
+
+The orchestrator found no default Compose plugin or running Docker socket with `docker compose version` and `docker info`. `colima list` showed the unrelated vp4 profile stopped. No files changed. Next, create an isolated engine.
+
+### 2026-12-24T05:48:51Z · P2 step 9 · Runtime restored
+
+The orchestrator used a temporary DOCKER_CONFIG, verified Compose v2.40.3 with `shasum -a 256 -c sum` and ran `colima start as-step9 --activate=false --cpu 2 --memory 3 --disk 12`. Docker 29.5.2 responded via the temporary socket. `python3 -B -m unittest discover -s dev -p 'test_watch.py'` passed eight mocked checks. Next, verify a fresh seed independently of the fixed test database.
+
+### 2026-12-24T05:49:22Z · P2 step 9 · Live input
+
+The orchestrator documented the internal query and example cap in README.md. `docker compose -p as9-check -f docker-compose.yml up --build --wait --wait-timeout 90 backend` reached healthy and `exec -T backend python manage.py seed_sweep` mapped 101–108 to 1–8 at 2026-12-24T05:49:22.276996Z. No ports published. Next, the orchestrator checks time conversion against those rows.
+
+### 2026-12-24T05:49:31Z · P2 step 9 · Independent tests
+
+The judge added seven tests in `backend/jobs/test_handoff.py` with the independent SWEEP_TIME fixture and aligned `backend/jobs/test_seed.py` to the exclusive upper bound. AST parsing and `git diff --check` passed. Next, the judge runs PostgreSQL regressions when the query is ready.
+
+### 2026-12-24T05:50:04Z · P2 step 9 · Query review
+
+The orchestrator inspected the Django engineer’s new `backend/jobs/handoff.py`. The parameterized statement counts in-window failures per job before DISTINCT ON selects the latest event strictly before T by timestamp and status ID descending. Totals group the entire per-job result. A separate branch limits open IDs by timestamp then job ID descending before fetching names. A single SELECT gives both branches one PostgreSQL snapshot. Python supplies zero categories and compares the full affected FAILED count with the example cap. Next, check the live dataset.
+
+### 2026-12-24T05:50:08Z · P2 step 9 · Live result
+
+The orchestrator used `docker compose cp` to load the query in the disposable backend and `python manage.py shell` to compare the printed seed cutoff in UTC and UTC−05. Identical reports matched A with actual example IDs 4 then 2 and the name of 4 returned literally. A naive datetime raised ValueError. Next, the judge checks fixed-time regressions and example limit independence.
+
+### 2026-12-24T05:50:27Z · P2 step 9 · Component checks
+
+The Django engineer ran `uv run --offline --no-project --python 3.12 --with-requirements requirements.txt python -B -` from backend. Django checks, SQL statement parsing and mocked checks for one clock read, parameters, UTC conversion, naive rejection, empty output and truncation passed. Computing exact counts reads pre-cutoff history and may materialize one row per job. No throughput claim. Next, the orchestrator retires the live fixture.
+
+### 2026-12-24T05:50:32Z · P2 step 9 · Live cleanup
+
+The orchestrator ran `docker compose -p as9-check -f docker-compose.yml down --volumes --rmi local`. Only the disposable live project was removed. Next, the judge completes the regression runs.
+
+### 2026-12-24T05:50:35Z · P2 step 9 · Initial regressions
+
+The independent judge ran `make test` from 05:50:11Z. All 28 Django tests and SDK checks passed. No test resources remained. Next, the judge extends test_handoff.py with test-only cap variations on unchanged rows and naive cutoff rejection.
+
+### 2026-12-24T05:50:57Z · P2 step 9 · Independent benchmark
+
+**PASS for step 9.** The judge reran `make test` from 05:50:37Z, exit 0. All 28 PostgreSQL tests passed in 0.195s. A, B and C at T = 2026-01-02T06:00:00Z matched every vector and ordered example above. C removed only the recovered job’s failure inside an isolated test. Each checked report issued one statement. Empty results retained all four zeros in both groups. The start counted, T excluded both failures and recoveries, and 107’s higher-ID COMPLETED won.
+
+Six tied failures inserted in reverse job order yielded the highest job IDs first. Test-only limits 1, 5 and 6 returned 1, 5 and 6 examples with truncation true, true and false. All three returned six events, six affected jobs and six FAILED in both groups. Exactly five open jobs at the production limit also returned false. No migration drift. REST and SDK results agreed, 15 invalid calls passed and database snapshots matched. Logs outside Git in `/tmp/aftersweep-judge9.A8Hds4Oj`. Next, the orchestrator cleans up and inspects the staged changes.
+
+### 2026-12-24T05:51:10Z · P2 step 9 · Checkpoint
+
+The orchestrator verified empty `docker ps -a` and `docker volume ls`, ran `colima delete as-step9 --force --data` and removed the temporary Compose binary. The unrelated profile remains stopped. Future runs need a working Docker and Compose v2 environment. No MCP or REST surface added. Next, the orchestrator reviews and commits locally, then waits for step 10.

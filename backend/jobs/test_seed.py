@@ -64,7 +64,7 @@ class SweepTests(TestCase):
             self.assertEqual(job.updated_at, events[-1][1])
             current[ref] = events[-1][0]
             for state, stamp in events:
-                if state == "FAILED" and now - timedelta(hours=24) <= stamp <= now:
+                if state == "FAILED" and now - timedelta(hours=24) <= stamp < now:
                     failures[ref] += 1
         totals = {"PENDING": 1, "RUNNING": 2, "COMPLETED": 2, "FAILED": 3}
         self.assertEqual(Counter(current.values()), totals)

@@ -63,10 +63,20 @@ changes you made to those demo jobs. Other jobs and their histories stay intact.
 All eight start PENDING. The last two events for 107 share a timestamp.
 COMPLETED has the larger event ID. The name of 104 is inert test data.
 
-For the 24 hours ending at T, five failure events affected four jobs.
+In the interval from T − 24 hours inclusive to T exclusive, five failure
+events affected four jobs.
 **102 and 104** are the two that are still failed. Job 101 recovered and 103
 is running again. Job 105 also shows up in a current FAILED filter because
 that filter has no time window. These counts apply only to the demo IDs.
+
+The internal Django query `jobs.handoff.morning_handoff(end=T)` accepts an
+aware datetime and defaults to the current UTC time. One PostgreSQL statement
+counts all jobs with a status before T and separately counts the affected
+jobs by their latest status before T. Higher status IDs break timestamp ties.
+The report shows up to five affected jobs still failed, newest status first,
+then highest job ID. `truncated` indicates more qualifying examples. The cap
+limits output only. Computing exact totals still requires processing history
+across the database.
 
 ## Read jobs through MCP
 
