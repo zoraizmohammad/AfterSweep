@@ -30,6 +30,47 @@
     </div>
   </header>
   <main class="container">
+    <section id="handoff" class="panel" aria-labelledby="brief-title">
+      <h2 id="brief-title">
+        <svg viewBox="0 0 28 24" aria-hidden="true">
+          <path d="M2 17h24M7 21h14M7 17a7 7 0 0 1 14 0M14 3v3M4 7l2 2M24 7l-2 2"/>
+        </svg>
+        Morning handoff
+      </h2>
+      <p id="brief-state" role="status">Loading the handoff…</p>
+      <div id="brief-data" hidden>
+        <p class="brief-window">
+          <span>All retained jobs · Rolling 24 hours · UTC</span>
+          <span><time id="brief-start"></time> to <time id="brief-end"></time></span>
+        </p>
+        <div class="brief-body">
+          <div>
+            <p id="brief-lead" aria-live="polite"></p>
+            <div class="brief-counts">
+              <span>Failure events <strong id="brief-events"></strong></span>
+              <span>Distinct jobs affected <strong id="brief-affected"></strong></span>
+            </div>
+            <div id="brief-strip" aria-hidden="true">
+              <span data-outcome="FAILED"></span>
+              <span data-outcome="COMPLETED"></span>
+              <span data-outcome="RUNNING"></span>
+              <span data-outcome="PENDING"></span>
+            </div>
+            <div class="brief-outcomes" role="group" aria-label="Current status of affected jobs">
+              <span>Still failed <strong id="brief-failed"></strong></span>
+              <span>Completed <strong id="brief-completed"></strong></span>
+              <span>Running <strong id="brief-running"></strong></span>
+              <span>Pending <strong id="brief-pending"></strong></span>
+            </div>
+            <p class="brief-total">All currently failed <strong id="brief-total"></strong> <span id="brief-older"></span></p>
+          </div>
+          <div class="brief-open">
+            <h3 id="brief-caption"></h3>
+            <ul id="brief-examples"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
     <div class="heading">
       <h1>Jobs</h1>
       <span id="last-refresh"></span>
@@ -93,6 +134,10 @@
       </nav>
     </div>
   </main>
+
+  <template id="brief-example">
+    <li><span class="example-id"></span><bdi class="example-name"></bdi><time></time></li>
+  </template>
 
   <template id="job-row">
     <tr>

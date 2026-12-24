@@ -7,8 +7,7 @@ Model Context Protocol (MCP) service reads current jobs and the morning report
 and can create one pending job per request through Django's REST API.
 The [shift brief](#install-the-read-only-shift-brief-in-codex) answers the
 question with one report call. The [Jobs dashboard](http://127.0.0.1:8080)
-shows individual jobs by current status. A failed job can be older than the
-reporting window.
+shows the same morning handoff above the current job list.
 
 Django owns validation, transactions, status ordering and reporting SQL.
 The MCP server maps three named tools to fixed internal HTTP endpoints.
@@ -60,12 +59,23 @@ upstream responses and network checks for all three tools.
 
 ## Jobs dashboard
 
-Run `make up` and open [AfterSweep](http://127.0.0.1:8080). Jobs appear
-newest first. Use the ID to distinguish duplicate names. Creation and update
+Run `make up` and open [AfterSweep](http://127.0.0.1:8080). **Morning handoff**
+shows which jobs failed during the rolling 24-hour UTC window and still
+need attention. The strip divides affected jobs by their current state.
+Repeated failures count as separate events. Up to five unresolved examples
+show the job ID, name and time of the latest failed status.
+
+The **Failed** filter includes all currently failed jobs, even those whose
+latest failure predates the window. Changing filters, page size or page
+leaves the installation-wide briefing unchanged.
+
+Jobs appear newest first. Use the ID to distinguish duplicate names. Creation and update
 times are in UTC. Select a status with a click or the arrow keys. Changing
 the filter or page size (25 or 50) returns to the first page.
 
-**Refresh** reloads the current page. If it fails, the last successful time
+**Refresh** and job changes reload the [report](#read-the-morning-report)
+independently of the table. An unavailable or inconsistent report leaves
+the explorer usable. If the table refresh fails, the last successful time
 and rows stay visible with a stale-data warning. Try Refresh again when the
 connection recovers. If Django rejects an expired cursor, the dashboard tries
 the first page once with the current filter.
@@ -85,7 +95,7 @@ removing its history. Write confirmations stay separate from refresh errors.
 
 Non-root Nginx serves semantic HTML, CSS and a native JavaScript module.
 The dashboard needs no framework, Node installation or asset build.
-The browser requests `/api/jobs/` on its own origin. Nginx forwards
+The browser requests `/api/jobs/` and `/api/handoff/` on its own origin. Nginx forwards
 `/api/` to Django as `backend:8000` without rewriting the URI or retrying
 requests. This keeps signed cursors and keyed writes intact without a CORS
 exception. There is no browser proxy to MCP.

@@ -1,4 +1,5 @@
 import { bindActions, setupActions } from "./actions.js";
+import { refreshHandoff } from "./handoff.js";
 
 const refresh = document.querySelector("#refresh");
 const outcome = document.querySelector("#outcome");
@@ -148,6 +149,7 @@ function reconcile({ message, uncertain, createdStatus }) {
   outcome.tabIndex = -1;
   outcome.focus({ preventScroll: true });
   outcome.scrollIntoView({ block: "nearest" });
+  refreshHandoff();
   loadPage(createdStatus && !outside ? [null] : cursors, true);
 }
 
@@ -163,7 +165,10 @@ function restart() {
 
 document.querySelectorAll("[name=status]").forEach(input => input.addEventListener("change", restart));
 size.addEventListener("change", restart);
-refresh.addEventListener("click", () => loadPage());
+refresh.addEventListener("click", () => {
+  refreshHandoff();
+  loadPage();
+});
 previous.addEventListener("click", () => loadPage(cursors.slice(0, -1)));
 next.addEventListener("click", () => loadPage([...cursors, nextCursor]));
 window.addEventListener("offline", () => {
@@ -172,4 +177,5 @@ window.addEventListener("offline", () => {
   unavailable();
 });
 setupActions(reconcile, statuses);
+refreshHandoff();
 restart();

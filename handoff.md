@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 4 · Step 24 PASS.** Dashboard creation, status changes and deletion verified through Chrome, REST and PostgreSQL. No open decisions or blockers.
-Next, the orchestrator awaits step 25. Step 19 remains skipped. Step 28 is scheduled for live agent evaluation and step 29 for performance experiments.
+**Phase 4 · Step 25 PASS.** Morning handoff and independent explorer refresh verified. No open decisions or blockers.
+Next, the orchestrator awaits step 26. Step 19 remains skipped. Step 28 is scheduled for live agent evaluation and step 29 for performance experiments.
 Resume with `git status -sb` and `git log -1 --oneline`.
 
 ## Progress
@@ -13,7 +13,7 @@ Resume with `git status -sb` and `git log -1 --oneline`.
 | 1. Engineering foundation | 1–3 | PASS · cold test and failure path verified |
 | 2. Jobs and first MCP read | 4–10 | PASS · two clean runs and live cursor challenge |
 | 3. Agent tools and skill | 11–20 | PASS · SDK, skill and client policy verified |
-| 4. Dashboard | 21–27 | In progress · dashboard mutations verified |
+| 4. Dashboard | 21–27 | In progress · morning handoff verified |
 | 5. Evaluation and delivery | 28–34 | Pending |
 
 ## Delivery requirements to carry forward
@@ -818,3 +818,14 @@ The judge’s predeclared expectations and observations use PENDING/RUNNING/COMP
 - **20:13:50Z** Orchestrator's second restricted-PATH copy `make test` passed after pagination correction. Both runs passed 44 Django and four MCP tests, 11 SDK sessions, migration and expanded frontend smoke checks. Live browser tests separate.
 - **20:13:57Z** Orchestrator removed both disposable projects and the as24 VM, confirming zero containers and volumes before VM deletion.
 - **20:14:13Z** Active work to staged review was 249 seconds from 20:10:04Z counting parallel work once. Next, orchestrator commits locally and awaits step 25.
+
+### 2026-12-24 · P4 step 25 · Morning handoff
+
+- **20:15:59Z** Orchestrator checked clean ba7fb17, instructions, handoff, Django report and dashboard. Independent judge set expectations before coding. At 20:16:12Z orchestrator started disposable Colima as25 with verified Compose 2.40.3 and isolated as25live.
+- **20:16:50Z** Parallel frontend_product specialist validate25 added frontend/public/report.js to reject inconsistent counts, UTC boundaries and examples. Judge extended dev/frontend_smoke.py for modules, markup and report contract. At 20:17:08Z offline Chrome probe passed four valid and 17 invalid cases including microsecond boundaries. Eight watcher tests passed separately.
+- **20:17:32Z** Orchestrator built frontend via Compose. brief25 owned frontend/public/index.html and styles.css. Orchestrator integrated app.js and handoff.js using one independent GET /api/handoff/ per load, explicit refresh or mutation reconciliation. Report errors hide metrics. Only the difference between current and recently affected failures supplies the older count. README.md documents scope and filter behavior.
+- **20:18:14Z** After desktop and mobile screenshot review, brief25 balanced the headline and kept the refresh state in the title area. Orchestrator applied the unavailable style, rebuilt and requested full browser rerun.
+- **20:18:41Z** Judge's Chrome 159 run via `uv run --offline --no-project --with playwright python` verified seed_sweep examples #74 and #72. Five events affected four jobs. Two remained failed, one completed, one running and none pending. Three failed overall included one older failure. PATCH of #72 (reference 102) to RUNNING retained 5/4, left #74 unresolved and two failed overall. Repeated with 28 unrelated jobs and #110/#108. Another unrelated failure changed totals to 6/5/2/3. Truncation showed five of seven.
+- **20:18:48Z** Independent judge **PASS**. Verified empty, singular, recovered and older-only cases, 12 unavailable or invalid responses, stale race with abort bypassed, literal labels, mutation refresh and zero extra report requests for filters and pagination. Reviewed screenshots at 320, 390, 768 and 1376px. Evidence in /tmp/as25judge outside Git. Other browser engines untested.
+- **20:19:02Z** Restricted-PATH copy `make test` exited 0 with 44 Django tests, four MCP tests, 11 SDK sessions and expanded frontend smoke. No migration drift. At 20:19:10Z orchestrator verified cleanup of test containers and volumes and removed temporary as25.
+- **20:19:20Z** Active work to staged review was 201 seconds from 20:15:59Z counting parallel tasks once. Next, orchestrator commits locally and waits for step 26.

@@ -1,5 +1,6 @@
 """Read the existing REST fixture through the browser origin from the MCP image."""
 
+from datetime import datetime, timedelta
 from html.parser import HTMLParser
 from urllib.parse import urljoin
 
@@ -18,9 +19,12 @@ class Assets(HTMLParser):
         self.dialogs = set()
         self.forms = 0
         self.buttons = set()
+        self.ids = set()
 
     def handle_starttag(self, tag, attrs):
         fields = dict(attrs)
+        if "id" in fields:
+            self.ids.add(fields["id"])
         if tag == "link" and fields.get("rel") == "stylesheet":
             self.styles.append(fields["href"])
         if tag == "script" and fields.get("type") == "module":
@@ -46,8 +50,9 @@ with httpx.Client(base_url=ORIGIN, timeout=5, trust_env=False) as http:
     assert {"create-dialog", "status-dialog", "delete-dialog"} <= assets.dialogs
     assert assets.forms >= 3
     assert {"new-job", "change-status", "delete-job"} <= assets.buttons
-    # The entry module imports actions.js separately from the HTML.
-    for path in assets.styles + assets.modules + ["/actions.js"]:
+    assert {"handoff", "brief-state", "brief-data", "brief-lead", "brief-examples"} <= assets.ids
+    # Imported modules are served separately from the HTML entry point.
+    for path in assets.styles + assets.modules + ["/actions.js", "/handoff.js", "/report.js"]:
         url = urljoin(str(home.url), path)
         assert url.startswith(ORIGIN + "/")
         asset = http.get(url).raise_for_status()
@@ -63,7 +68,15 @@ with httpx.Client(base_url=ORIGIN, timeout=5, trust_env=False) as http:
     assert len(last["results"]) == 1 and last["next_cursor"] is None
     assert first["results"] + last["results"] == direct["results"]
     report = http.get("/api/handoff/").raise_for_status().json()
-    assert report["failure_events"] == 3 and report["affected_now"]["FAILED"] == 2
+    start, end = (datetime.fromisoformat(report[field]) for field in ("start", "end"))
+    assert start.utcoffset() == end.utcoffset() == timedelta(0)
+    assert end - start == timedelta(hours=24)
+    assert report["failure_events"] == report["affected_jobs"] == 3
+    assert report["affected_now"] == {"PENDING": 0, "RUNNING": 0, "COMPLETED": 1, "FAILED": 2}
+    assert report["current"]["FAILED"] == 2 and report["truncated"] is False
+    assert len(report["open_examples"]) == 2
+    for row in report["open_examples"]:
+        assert start <= datetime.fromisoformat(row["status_timestamp"]) < end
     assert {row["id"] for row in report["open_examples"]} == {row["id"] for row in direct["results"]}
     assert http.get("/mcp").status_code == 404
     print("Frontend served HTML, CSS and JavaScript. Filtered pages and handoff matched Django. No MCP route.")
