@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 2 · Step 9 PASS.** Internal morning report verified on PostgreSQL. MCP still exposes only list_jobs.
-Next, the orchestrator awaits step 10 and the phase review. No open decisions or blockers. The temporary engine is gone.
+**Phase 2 closed · Independent review PASS.** Two clean runs verified the jobs API, MCP read and internal morning report.
+Next, the orchestrator awaits Phase 3 instructions. No open decisions or blocked gate checks.
 Resume with `git status -sb` and `git log -1 --oneline`.
 
 ## Progress
@@ -11,7 +11,7 @@ Resume with `git status -sb` and `git log -1 --oneline`.
 | Phase | Prompts | State |
 | --- | --- | --- |
 | 1. Engineering foundation | 1–3 | PASS · cold test and failure path verified |
-| 2. Jobs and first MCP read | 4–10 | In progress · morning handoff query |
+| 2. Jobs and first MCP read | 4–10 | PASS · two clean runs and live cursor challenge |
 | 3. Agent tools and skill | 11–20 | Pending |
 | 4. Dashboard | 21–27 | Pending |
 | 5. Evaluation and delivery | 28–34 | Pending |
@@ -516,3 +516,72 @@ Six tied failures inserted in reverse job order yielded the highest job IDs firs
 ### 2026-12-24T05:51:10Z · P2 step 9 · Checkpoint
 
 The orchestrator verified empty `docker ps -a` and `docker volume ls`, ran `colima delete as-step9 --force --data` and removed the temporary Compose binary. The unrelated profile remains stopped. Future runs need a working Docker and Compose v2 environment. No MCP or REST surface added. Next, the orchestrator reviews and commits locally, then waits for step 10.
+
+### 2026-12-24T05:52:05Z · P2 step 10 · Review baseline
+
+The orchestrator read AGENTS.md and the handoff, checked `git status -sb`, `git log --format='%h %cI %s'` and `git ls-files`. Clean main at 16bdfd5 had 44 tracked files. No feature changes planned. Next, the independent judge defines the phase gate.
+
+### 2026-12-24T05:52:19Z · P2 step 10 · Gate and runtime blocker
+
+The judge predeclared a source and workflow review, two clean runs around a deliberate SDK failure and a new cross-transport cursor challenge after live edits. An ordinary delegated judge task ran alongside the orchestrator’s packaging review because the session lacks a role selector. The orchestrator found the default Docker socket and Compose plugin unavailable with `docker info` and `docker compose version`. No source changes. Next, the orchestrator provides an isolated runtime.
+
+### 2026-12-24T05:52:36Z · P2 step 10 · Cold copies
+
+The judge used `git archive HEAD` to create four disposable copies of the reviewed 44 files. The first Docker version probe during startup returned EOF. Next, the judge retries readiness before any Make target.
+
+### 2026-12-24T05:52:54Z · P2 step 10 · Recovery
+
+The orchestrator verified the temporary Compose v2.40.3 binary using `shasum -a 256 -c sum` and started `colima start as-step10 --activate=false --cpu 2 --memory 3 --disk 12`. The judge’s bounded retry reached Docker 29.5.2 on Linux ARM64. No images, containers or volumes existed. Next, the judge starts with plain `make test`.
+
+### 2026-12-24T05:53:19Z · P2 step 10 · Archive inventory
+
+The orchestrator reviewed tracked paths, five role TOMLs, Compose defaults, dependency manifests and source with `git ls-files -s`, `git grep` and `cat`. Prepared a temporary packager outside Git using an explicit reviewed file list and Git blobs. Only the local disposable Compose default and mocked watcher values appeared in password checks. No private configuration or credentials needed. Next, the orchestrator updates README.md while the judge probes isolation.
+
+### 2026-12-24T05:53:28Z · P2 step 10 · Cold success
+
+The independent judge's first unmodified `make test` exited 0 after 34 seconds without prior startup or seed. All 28 PostgreSQL tests passed in 0.217s, no migration drift. The real SDK negotiated 2025-11-25, discovered one tool and rejected 15 invalid calls. Before and after snapshots matched 26 jobs and 30 events. No test resources remained. The judge also passed `bash -n dev/test.sh`, eight mocked watcher tests, role and link checks, port-free Compose validation and Git whitespace checks. Next, the judge inverts an assertion in a separate copy.
+
+### 2026-12-24T05:53:55Z · P2 step 10 · Deliberate failure
+
+The judge ran `make test` with an inverted REST versus SDK equality assertion in the disposable mcp_service/client.py and an inherited Compose project name. The log showed `AssertionError: Phase 2 deliberate inverted SDK comparison`, recipe status 1 and Make exit 2. Teardown left only the separate sentinel volume. No tracked source was modified. Next, the judge runs a new unmodified archive.
+
+### 2026-12-24T05:54:20Z · P2 step 10 · Unmodified rerun
+
+After verifying and removing the labeled empty sentinel, the judge ran plain `make test` in another fresh copy at 05:54:00Z, again without startup or seeding. Exit 0. The same 28 tests passed in 0.196s with identical SDK and snapshot results. No test resources remained. Next, the judge exercises live changes between pages.
+
+### 2026-12-24T05:54:35Z · P2 step 10 · Fresh challenge
+
+In a fourth copy the judge ran `make up`, `showmigrations jobs` and an SDK client against the live REST service. All three jobs migrations were applied. The first FAILED page returned IDs 4 and 3. After deleting anchor 3, completing 2 and adding same-name failure 5, both transports continued to ID 1 alone with no next cursor. A fresh filtered read returned 5, 4 and 1. Direct `psql` checks found no remaining history for 3. Next, the judge tests seeding beside these four records.
+
+### 2026-12-24T05:54:49Z · P2 step 10 · Review guide
+
+The orchestrator updated README.md with architecture, verification, remaining work and the actual results for A/B/C from both runs. `git diff --check` passed. The first nine commits span 50m51s by `git log`. Active time is unknown, including work before the first commit. The handoff preserves the incomplete original step 1 timing. Next, the orchestrator checks the judge’s live evidence.
+
+Relevant history from `git log --reverse --format='%H %s'` includes the following subjects.
+
+- 2e5427c Create each job with its first pending status
+- a6022fa Keep the full history when a job changes state
+- c058648 Page through jobs without loading every status change
+- f6c64ff Show the same current jobs in REST and MCP
+- befb22b Seed an overnight sweep with repeat failures and recoveries
+- 16bdfd5 Separate failure records from jobs that still need attention
+
+### 2026-12-24T05:55:11Z · P2 step 10 · Repeated seed
+
+The judge ran `make seed` twice at separate UTC anchors in as10-challenge. Both mapped demo references 101–108 to IDs 6–13. SQL snapshots preserved all four unrelated jobs and their nine events, with 12 jobs and 35 events overall. Next, the judge checks the fixed reporting cutoff.
+
+### 2026-12-24T05:55:16Z · P2 step 10 · Reporting cross-check
+
+In a disposable `manage.py shell` transaction the judge repeated A, B and C. One SQL statement per report yielded 5/4, 5/4 and 4/3 failure events/distinct jobs. The open references were [104,102], [104] and [104,102]. A and C had identical dashboard counts of 1 pending, 2 running, 2 completed and 3 failed. Rollback restored 12 jobs and 35 events. Next, the judge verifies teardown.
+
+### 2026-12-24T05:55:38Z · P2 step 10 · Independent phase verdict
+
+**PASS for Phase 2.** The judge verified `make stop` and `make clean` retained only the disposable development volume, checked its label and removed it. No project resources remained. Review covered repository organization, natural Git subjects, agent responsibilities, handoff continuity, migration ownership, atomic initial history, locked status updates, deletion, keyset pagination and the network SDK client. No product defect required specialist correction. Logs and probes remain outside Git in `/tmp/aftersweep-phase2.DuNHpoyA`.
+
+The backend owns writes and cursor signing. MCP reuses its read path over HTTP. The report reads a single database snapshot and remains internal. Sparse filters and full-history counts can be expensive. Only the first run had an empty image cache. AMD64, million-row load, live notification delivery and actual agent behavior were not exercised. No required review check is blocked.
+
+The orchestrator owns the local archive and final comparison against committed files. After this checkpoint, wait for user direction. Phase 3 still requires report exposure, a guarded MCP write, an installable skill and agent configuration. Phase 4 covers the dashboard. Phase 5 includes a clean reviewer rehearsal, performance evaluation and evidence access checks.
+
+### 2026-12-24T05:56:09Z · P2 step 10 · Packaging checkpoint
+
+The orchestrator verified local guide links and commit subjects, inspected `git diff --cached` and ran `git diff --cached --check`. Only README.md and handoff.md changed. No uncommitted implementation work. Next, commit this evidence, package the 44 tracked files and sanitized GIT_HISTORY.txt in `../AfterSweep_Progress_01-10.zip`, reopen and compare every entry with Git, then test the extracted copy. The orchestrator reports the final hash and verification separately so the ZIP can match the commit exactly.

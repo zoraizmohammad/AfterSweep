@@ -2,13 +2,10 @@
 
 > Which jobs from my overnight simulation sweep still need attention?
 
-AfterSweep will help engineers review a sweep in a dashboard or ask an AI agent
-to summarize it. Both will use the same job records and status history.
-
-The dashboard will show each job’s latest status and let engineers create jobs,
-record status changes and delete jobs. A Model Context Protocol (MCP) server
-will limit how much data an agent receives at once and guard against accidental
-changes. A skill will guide the agent through the overnight review.
+**Phase 2 review.** Django records job changes in PostgreSQL. A separate
+Model Context Protocol (MCP) service reads current jobs through Django's REST
+API. The morning report runs inside Django. In the demo, five recent failures
+affect four jobs and only two of those jobs are still failed.
 
 ## Review environment
 
@@ -27,6 +24,36 @@ The harness compares every job and status row before and after those reads.
 Tests publish no host ports and remove their own
 containers, network and database on exit. No host language runtime, `.env`,
 seed data, model or key is required.
+
+The first build needs network access to download images and pinned Python
+packages. The backend owns migrations and waits for the database health check.
+The test script creates its own Compose project and preserves the test exit
+status during teardown. The development override publishes only loopback ports.
+This local review setup has an unauthenticated API, a public local-only
+database default and a persistent development volume. Keep it off public networks.
+
+### Phase 2 verification
+
+On December 24, 2026 the independent judge ran `make test` twice from separate
+clean copies of `16bdfd5` on Linux ARM64 with Docker 29.5.2 and Compose 2.40.3.
+The first run started with an empty engine. Neither needed `make up` or
+`make seed`. Both passed 28 Django tests with no missing migrations. The SDK
+initialized over HTTP, discovered one tool, matched REST pages and rejected
+15 invalid calls. All 26 jobs and 30 status rows were unchanged by MCP reads.
+
+Between runs the judge reversed an SDK assertion in a throwaway copy.
+`make test` exited 2 and removed its own resources while preserving a separate
+volume. Eight optional watcher tests passed with mocked delivery. This review
+did not run on AMD64 or exercise a language model.
+
+| Fixed-cutoff test | Failure records | Affected jobs | Affected still failed | All currently failed |
+| --- | ---: | ---: | ---: | ---: |
+| Original sweep | 5 | 4 | 2 | 3 |
+| 102 resumes running just before T | 5 | 4 | 1 | 2 |
+| Remove only the failure of 101 | 4 | 3 | 2 | 3 |
+
+The first and third cases have identical current states. A current-state
+filter alone cannot reconstruct the overnight history.
 
 | Working environment | Effect |
 | --- | --- |
@@ -197,6 +224,29 @@ both with a JSON `error` message.
 
 See [the handoff](handoff.md) for progress and remaining work, and
 [the contributor guide](AGENTS.md) for roles, checks and Git conventions.
+
+## Review history and remaining work
+
+| Commit | Subject |
+| --- | --- |
+| `b44568d` | Run the first checks from a clean checkout |
+| `c058648` | Page through jobs without loading every status change |
+| `f6c64ff` | Show the same current jobs in REST and MCP |
+| `befb22b` | Seed an overnight sweep with repeat failures and recoveries |
+| `16bdfd5` | Separate failure records from jobs that still need attention |
+
+The first nine commits span 50 minutes 51 seconds on December 24, 2026.
+Active work time was not tracked separately. The review ZIP includes
+`GIT_HISTORY.txt` with hashes and subjects only.
+
+1. **Agent tools and skill.** Expose the report through MCP, implement and
+   test a guarded write operation, document its safeguards and provide an
+   installable overnight review skill with a working agent configuration.
+2. **Dashboard.** Build and containerize the paginated job view with create,
+   status change and delete actions, validation, refresh and error handling.
+3. **Final review.** Rehearse a clean install, tests and a seeded sweep with
+   a real agent and the dashboard. Document scale limits, delivery URLs and
+   verified access to the repository and separately held session evidence.
 
 ## Optional alerts for development questions
 
