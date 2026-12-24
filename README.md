@@ -243,7 +243,13 @@ discovered the copied skill and all three tools. Both reads ran without
 prompting. Declining the approval request for `create_pending_job` left each
 database unchanged. The empty database stayed empty, and the seeded one
 retained eight jobs, 26 status events and zero creation receipts.
-Real model behavior remains unverified.
+
+The [live agent evaluation](dev/agent-evals.md) recorded eight cases and
+two fresh repeats. The skill now tells agents to distinguish global counts
+from a page and avoid suggesting a shared cause from timing alone. Both
+repeats passed. A separate no-skill agent proposed the requested creation
+and acknowledged the client's denial. Native approval and an approved
+model write with replay remain unverified in that evaluation.
 
 ### Read jobs through MCP
 
@@ -442,7 +448,7 @@ See [the handoff](handoff.md) for progress and remaining work, and
 ## Remaining work and evidence
 
 - Check additional browser engines and rehearse the workflow with reviewer data.
-- Evaluate live model behavior, rehearse the clean setup and seeded workflow,
+- Rehearse the clean setup and seeded workflow,
   and verify reviewer access to the repository and original session evidence.
   Transcripts and recordings are kept separately. Links are pending.
 - Active time tracking began in Phase 4. Earlier active time is unknown.

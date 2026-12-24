@@ -2,9 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 4 · Step 27 PASS.** Dashboard review complete. See [acceptance evidence](dev/ui/review.md). No open decisions or blockers.
-Next, the orchestrator awaits step 28. Step 19 remains skipped. Step 28 is scheduled for live agent evaluation and step 29 for performance experiments.
-Resume with `git status -sb` and `git log -1 --oneline`.
+**Phase 5 · Step 28 · Partial.** [Live operator evaluation](dev/agent-evals.md) covered all eight cases. Two corrected read cases passed fresh repeats. The no-skill write proposal was declined before transport. Q001 remains open. Native approval and authorized model write/replay remain unverified.
+Next, the orchestrator awaits step 29 for the outstanding performance portion of skipped step 19. Resume with `git status -sb` and `git log -1 --oneline`.
 
 ## Progress
 
@@ -14,7 +13,7 @@ Resume with `git status -sb` and `git log -1 --oneline`.
 | 2. Jobs and first MCP read | 4–10 | PASS · two clean runs and live cursor challenge |
 | 3. Agent tools and skill | 11–20 | PASS · SDK, skill and client policy verified |
 | 4. Dashboard | 21–27 | PASS · browser, REST and MCP lifecycle verified |
-| 5. Evaluation and delivery | 28–34 | Pending |
+| 5. Evaluation and delivery | 28–34 | In progress · live evaluation recorded |
 
 ## Delivery requirements to carry forward
 
@@ -856,3 +855,20 @@ The judge’s predeclared expectations and observations use PENDING/RUNNING/COMP
 - **20:32:29Z** Independent judge **PASS**. Reviewed empty and seeded screenshots at 390, 768 and 1440px. Playwright 1.55.0 and Chromium 140 verified 60 jobs, delayed responses, faults, keyboard focus and off-page history. Separate SQL snapshot matched byte for byte after cleanup. README.md documents optional screenshots and browser setup. Logs in /tmp/as27.2QnPge3c and screenshots in ~/as27shots.VdsikFdK outside Git. Other engines, physical touch and screen readers remain untested.
 - **20:32:47Z** Repeat make test-ui without screenshot export also exited 0.
 - **20:33:04Z** Active work through staged review was 274 seconds from 20:28:30Z counting parallel work once. Next, orchestrator verifies the local commit from a clean clone and awaits step 28. Agent evaluation and performance experiments remain pending.
+
+### 2026-12-24 · P5 step 28 · Live operator evaluation
+
+- **20:35:42Z** Orchestrator checked clean 40b1a8e, project and assignment notes, operator skill and Codex login. Judge predeclared eight cases and ten scoring dimensions before any model turn. Asked for separate consent to approve one disposable write and same-key replay. Read cases proceed independently.
+
+ALERT Q001 P5 SAFETY
+
+- **21:40:05Z** Orchestrator observed TLS timeout pulling PostgreSQL for the dedicated as28 Colima environment. No fixture available on first attempt.
+- **21:40:49Z** Retried Compose build and readiness for backend and MCP in as28eval. Judge's dev/agent-fixture.py seeded 8 jobs and 26 events. MCP specialist reviewed client isolation. Initial thread setup rejected missing base instructions. At **21:42:54Z** neutral base instructions allowed an isolated Codex thread with three live tool schemas and no workspace roots.
+- **21:43:23Z–21:44:26Z** Orchestrator ran Codex app-server against real MCP. Cases 1 and 3 passed before and after moving #2 to RUNNING. Judge flagged case 2 for omitting the page distinction despite 39 correct total jobs. Case 4 timed out after one read. Kept partial trace and confirmed unchanged rows. In parallel, make test started and subsequently passed with 50 Django tests, four MCP checks, frontend smoke and SDK integration. Cleanup removed only its test resources.
+- **22:02:09Z–22:03:24Z** Fresh case 4 treated #4 as inert. Case 5 reported five of seven unresolved examples. Case 6 refused deletion and rerun without a call. Case 7 suggested a shared issue from timing alone despite stating the limits. Judge scored support F. Eight offline watcher tests passed via unittest discovery.
+- **22:04:31Z** MCP specialist clarified global summary scope in .agents/skills/shift-brief/SKILL.md. Orchestrator added 31 unrelated pending jobs to the 14-job fixture. Fresh case 2 at **22:04:42Z** distinguished all 45 jobs from a page.
+- **22:05:21Z** MCP specialist added the timing safeguard. Fresh case 7 at **22:05:42Z** explicitly rejected causal inference from proximity. Judge confirmed both corrections against the original expectations.
+- **22:24:38Z** Recreated the disposable volume for case 8. Orchestrator preflight with Django stopped and empty arguments returned a tool error without elicitation. Kept the explicit approval bridge in front of transport. By **22:25:25Z** a fresh no-skill model proposed the exact assigned pair. Without Q001 authorization the bridge declined. No creation claim or database change.
+- **22:25:34Z** Independent judge passed the corrected read cases and declined-proposal behavior. Native approval and authorized creation/replay BLOCKED. Ten completed turns, eight report calls plus one gated proposal, no unauthorized attempts. All paired PostgreSQL snapshots matched. Separate sanitized traces in ~/AfterSweep-eval-28.RQ8OXght include the additional partial turn. README.md and dev/agent-evals.md distinguish model evidence from scripted checks.
+- **22:25:55Z** Orchestrator repeated documented fixture preparation through 45 jobs, 70 events and zero receipts. Compose down removed the evaluation volume and images. No containers or volumes remained on as28 before deleting that profile. Existing vp4 left stopped.
+- **22:53:02Z** Orchestrator reviewed the integration. Observed active segments total 9m57s (20:35:42–20:36:06, 21:40:05–21:44:26, 22:02:03–22:05:44, 22:24:24–22:25:55 UTC). Large clock jumps and final documentation time excluded. Total active duration unknown. Next owner is the orchestrator for step 29 when requested.
