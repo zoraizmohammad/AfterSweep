@@ -102,6 +102,22 @@ class MorningHandoffTests(TestCase):
             example(boundary.pk, boundary.name, START),
         ])
 
+    def test_same_name_and_timestamp_do_not_merge_opposite_outcomes(self):
+        recovered, outstanding = pending_job(), pending_job()
+        stamp = SWEEP_TIME - TICK
+        # Preserve both failure records even when every event shares a timestamp.
+        for job, state in (
+            (recovered, "FAILED"),
+            (outstanding, "COMPLETED"),
+            (recovered, "FAILED"),
+            (outstanding, "FAILED"),
+            (recovered, "COMPLETED"),
+        ):
+            job.statuses.create(status_type=state, timestamp=stamp)
+        self.check_report(counts(completed=1, failed=1), 3, 2, counts(completed=1, failed=1), [
+            example(outstanding.pk, outstanding.name, stamp),
+        ])
+
     def test_ties_use_job_id_for_examples_without_capping_aggregates(self):
         jobs = [pending_job() for _ in range(6)]
         # Reverse insertion order so event IDs and job IDs disagree.

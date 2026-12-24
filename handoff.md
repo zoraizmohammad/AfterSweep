@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 3 · Step 18 PASS.** Standalone shift-brief and Codex approval behavior verified.
-Next, the orchestrator awaits step 19 for live agent and performance evaluations. No open decisions or blockers.
+**Phase 3 · Step 20 PASS.** Independent MCP and skill review complete. No step 19 artifacts were present. Live model evaluation remains optional and unverified.
+Next, await step 21 for the dashboard. No open decisions. See dev/review.md for scope and measurements.
 Resume with `git status -sb` and `git log -1 --oneline`.
 
 ## Progress
@@ -12,7 +12,7 @@ Resume with `git status -sb` and `git log -1 --oneline`.
 | --- | --- | --- |
 | 1. Engineering foundation | 1–3 | PASS · cold test and failure path verified |
 | 2. Jobs and first MCP read | 4–10 | PASS · two clean runs and live cursor challenge |
-| 3. Agent tools and skill | 11–20 | In progress · portable operator skill verified |
+| 3. Agent tools and skill | 11–20 | PASS · SDK, skill and client policy verified |
 | 4. Dashboard | 21–27 | Pending |
 | 5. Evaluation and delivery | 28–34 | Pending |
 
@@ -725,3 +725,23 @@ The judge’s predeclared expectations and observations use PENDING/RUNNING/COMP
 - **17:51:44Z** Orchestrator replayed README setup through `codex mcp get aftersweep` in another temporary directory and repeated the on-request/read-only app-server probe. Same policy and results. No global configuration edits. Logs under /tmp/as-step18.9VXpPLW3/{test,approval,recheck}.log.
 - **17:52:01Z** Orchestrator confirmed PostgreSQL 0/0/0 again, tore down as18live via Compose down --volumes and removed the isolated engine via colima delete as18 --force --data. No test containers or volumes remained.
 - **18:58:07Z** Independent judge **PASS** after reviewing both client traces, installation, skill and regressions. Orchestrator to commit locally and await step 19. Live language-model judgment remains unverified.
+
+### 2026-12-24 · P3 step 20 · Independent phase review
+
+- **19:08:49Z** Orchestrator read AGENTS.md, handoff, Git history and changes since 2057dab. Clean main ended at 795ffc3. No step 19 commit, working files, stash or experiment results found. Default Docker daemon and Compose unavailable.
+- **19:09:00Z** Independent judge predeclared the mandatory checks and a new simultaneous-event challenge. Ordinary judge and benchmark tasks ran in parallel.
+- **19:09:06Z** Orchestrator's offline PDF reader lacked pypdf.
+- **19:09:16Z** Judge added backend/jobs/test_handoff.py coverage for opposite outcomes at the same timestamp on identically named jobs. Expected three failures across two jobs and one unresolved ID. The judge used PDFKit to read the original brief.
+- **19:09:17Z** Orchestrator read the original PDF outside Git via `uv run --no-project --with pypdf`. Real-agent evaluation is a stretch goal. This review measures the implementation directly without attributing results to step 19.
+- **19:09:27Z** Orchestrator verified temporary Compose 2.40.3 by checksum and started Docker 29.5.2 ARM64 via `colima start as20 --activate=false`. Eight optional checks passed via `python3 -B -m unittest discover -s dev -p 'test_watch.py'`.
+- **19:09:36Z** Orchestrator began `make test` on fresh source copies with the judge's regression. Empty image cache and unrelated as20-sentinel volume. A separate negative copy inverted only the SDK deletion assertion. No app configuration or data supplied.
+- **19:09:42Z** Judge independently verified YAML and Codex discovery in an isolated workspace. Reviewed server registry, tool schemas, strict validation, Django transactions, seed, SQL, pins, Dockerfiles and harness. No mandatory defect identified.
+- **19:10:22Z** Judge measured network SDK responses via dev/payload_check.py on separate as20judge. 51 identical long names, 102 events and one receipt. The 50-job result was 126,320 bytes and the five-example report 12,583 bytes. Verified literal labels and correct truncated IDs.
+- **19:10:27Z** First clean run exited 0. 42 Django tests including the new challenge, migrations and 11 SDK sessions passed. No test resources left. Other Compose projects and sentinel survived.
+- **19:10:28Z** Orchestrator ran Codex 0.179.0 app-server with the isolated skill, documented config and a local scripted provider against as20metrics after `make up` and `make seed`. Two reads succeeded, one write prompted and was declined. SQL retained 8 jobs, 26 events and zero receipts. No live model used.
+- **19:10:54Z** Intentional negative control returned 2 at the inverted late-retry assertion. Cleanup succeeded. No product correction needed. Orchestrator started the unmodified second copy.
+- **19:12:04Z** Second copy exited 0 with the same 42 tests and 11 SDK sessions. No missing migrations. Sentinel and seeded project intact. Orchestrator shortened README.md and removed stale single-tool review claims.
+- **19:12:09Z** Performance reviewer supplied dev/measure.py. Orchestrator ran it via `docker compose exec -T backend python manage.py shell`. Demo and temporary 10,000-job/20,000-event checks passed. One statement per measured operation. Deep page used 51 probes, sparse filter 10,010. Single warm report replay processed all events in 8.526 ms. No million-job or load claims.
+- **19:12:15Z** Independent judge **PASS** for Phase 3. No production changes required. Dashboard, live model evaluation and final submission remain open.
+- **19:13:42Z** Orchestrator executed the Bash reproduction block from dev/review.md. Both optional experiments passed and cleaned up. Logs outside Git at /tmp/as-step20.ASZiY7pt/{first,negative,second,metrics2,judge-payload,approval,reproduce}.log. Active work time unknown. Original session evidence remains separate from this log.
+- **19:14:28Z** Orchestrator inspected the staged changes and checked whitespace. Next, commit locally, export the Git tree plus sanitized history, and verify the exact extraction and non-root access. Report final results separately to keep the archive unchanged.
