@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 3 · Step 12 PASS.** GET `/api/handoff/` reports across all retained jobs.
-Next, the orchestrator awaits step 13 for MCP reporting. No open decisions or blockers.
+**Phase 3 · Step 13 PASS.** MCP exposes `list_jobs` and `get_morning_handoff`.
+Next, the orchestrator awaits step 14 for the independent reporting challenge. No open decisions or blockers.
 Resume with `git status -sb` and `git log -1 --oneline`.
 
 ## Progress
@@ -12,7 +12,7 @@ Resume with `git status -sb` and `git log -1 --oneline`.
 | --- | --- | --- |
 | 1. Engineering foundation | 1–3 | PASS · cold test and failure path verified |
 | 2. Jobs and first MCP read | 4–10 | PASS · two clean runs and live cursor challenge |
-| 3. Agent tools and skill | 11–20 | In progress · REST report verified |
+| 3. Agent tools and skill | 11–20 | In progress · MCP report verified |
 | 4. Dashboard | 21–27 | Pending |
 | 5. Evaluation and delivery | 28–34 | Pending |
 
@@ -623,3 +623,16 @@ The orchestrator verified readable permissions after a fresh unzip. `make test` 
 - **06:24:00Z** Orchestrator used `docker compose -p as12-check -f docker-compose.yml` and HTTP requests inside the backend. Empty GET returned 200, `manage.py seed_sweep` produced five failures across four jobs with open IDs 4 and 2. After `stop db` GET returned JSON 503. Restarting the database restored the report. Scoped `down --volumes --rmi local` removed only this disposable project.
 - **06:24:22Z** Judge **PASS**. `make test` exited 0 with 33 Django tests, no migration drift and SDK parity. One SQL statement per successful report, unchanged snapshots and literal names. An unrelated same-name failure changed events/affected/still failed from 5/4/2 to 6/5/3. DELETE restored the exact baseline. Seven invalid queries and six unsupported methods issued no SQL. Injected outage returned 503. Log in /tmp/aftersweep-judge12.8daeQxHV/step12.log.
 - **06:24:38Z** Orchestrator verified empty container and volume lists, removed the temporary engine with `colima delete as12 --force --data` and retired temporary Compose. Exact totals still process pre-cutoff history. Next, inspect staged changes, commit locally and await step 13.
+
+### 2026-12-24 · P3 step 13 · MCP morning report
+
+- **06:29:44Z** Orchestrator read the engineering notes, report, MCP server/client, Dockerfile, pins and snapshot harness. `git status -sb` and `git log -3 --oneline` showed clean main at b27cc21.
+- **06:29:55Z** Judge predeclared exact discovery, strict schemas, matching representations and three affected jobs with two still failed on the SDK fixture. Ordinary MCP and judge tasks ran in parallel with separate file ownership.
+- **06:29:59Z** Default `docker compose version` and `docker info` failed. Orchestrator prepared a temporary engine.
+- **06:30:44Z** Verified Compose 2.40.3 with `shasum` and started Docker 29.5.2 via `colima start as13 --activate=false`. Eight offline watcher tests passed via `python3 -B -m unittest discover -s dev -p 'test_watch.py'`.
+- **06:31:12Z** MCP engineer updated mcp_service/server.py with a shared metadata/handler map and strict report schema. Existing Dockerfile copies both Python files. No additional modules, transport changes, SQL or credentials. Orchestrator updated README.md.
+- **06:31:27Z** Orchestrator ran a temporary HTTP stub and real SDK client via `docker compose exec -T mcp python -` in as13-probe. Each valid call made one GET, rejected arguments and unknown names made none. Unreachable service, timeout, 503, redirect, wrong media type, malformed JSON and invalid fields produced safe errors. A valid call then succeeded. Scoped teardown removed the probe.
+- **06:31:51Z** Judge’s first `make test` passed. Django logged one GET to /api/handoff/ with a 492-byte response. The serialized SDK result was 1,224 UTF-8 bytes including both representations. Next, the judge prints the observed discovery count and reruns.
+- **06:31:54Z** MCP engineer’s pinned `uv run --offline` SDK and HTTPX checks passed empty and truncated reports plus 44 simulated failures without exposing backend data or retrying.
+- **06:32:20Z** Independent judge **PASS**. Updated mcp_service/client.py and reran `make test` with observed tool count. All 33 Django tests passed. SDK 1.26.0 discovered exactly both read tools, checked schemas, annotations and text equality, rejected 15 invalid list calls, three report arguments and an unknown tool. One GET returned three failures across three jobs with open IDs 26 and 24. Same 1,224-byte SDK size via `model_dump_json(by_alias=True, exclude_none=True)`. Unchanged dev/test.sh verified all 26 jobs and 30 events. Logs in /tmp/aftersweep-judge13.cOcz5Ewb/final.log and final.get.
+- **06:32:33Z** Orchestrator confirmed empty container and volume lists and retired the temporary engine with `colima delete as13 --force --data`. Bounded output still depends on the database completing the report. Next, inspect and commit locally, then await step 14.

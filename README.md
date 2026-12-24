@@ -3,8 +3,8 @@
 > Which jobs from my overnight simulation sweep still need attention?
 
 Django records job changes in PostgreSQL. A separate
-Model Context Protocol (MCP) service reads current jobs through Django's REST
-API. Django serves the morning report over REST. In the demo, five recent failures
+Model Context Protocol (MCP) service reads current jobs and the morning report
+through Django's REST API. In the demo, five recent failures
 affect four jobs and only two of those jobs are still failed.
 
 ## Review environment
@@ -19,7 +19,8 @@ This builds the images, starts an isolated PostgreSQL database, applies Django
 migrations and checks for missing migrations. It runs Django's tests against
 PostgreSQL, including rollback between the job and status inserts. A containerized
 client creates and updates jobs through REST. It then initializes an MCP session
-over the Compose network, discovers `list_jobs` and compares tool results with REST.
+over the Compose network, discovers both read tools, compares `list_jobs` with
+REST and checks `get_morning_handoff` against the jobs it created.
 The harness compares every job and status row before and after those reads.
 Tests publish no host ports and remove their own
 containers, network and database on exit. No host language runtime, `.env`,
@@ -134,12 +135,20 @@ use the JSON `error` field. HEAD responses have no body.
 ## Read jobs through MCP
 
 Connect a Streamable HTTP client to `http://127.0.0.1:8001/mcp`. Initialize
-the session, discover tools and call `list_jobs`. For example, use
+the session and discover the two read-only tools. Both use Django over the
+internal network. The MCP service has no database credentials.
+
+Call `get_morning_handoff` with `{}` for the [morning report](#read-the-morning-report).
+One request to Django returns installation-wide totals and up to five examples
+without paging through jobs. When `truncated` is true, more affected jobs are
+still failed. A tool error means the report is unavailable. Never interpret
+it as zero failures.
+
+Call `list_jobs` for individual jobs by current state. For example, use
 `{"status":"FAILED","limit":10}` for a page of current failures.
 
-This is the only tool. It sends a GET to Django on the internal network,
-so REST and MCP share the query, ordering, limits and signed cursors. It has
-no database credentials. A request for all jobs returns a single page of
+REST and MCP share the query, ordering, limits and signed cursors.
+A request for all jobs returns a single page of
 25 by default, with a maximum of 50. Pass `next_cursor` back as `cursor`
 to continue. The original status filter carries over.
 
@@ -265,7 +274,7 @@ The first nine commits span 50 minutes 51 seconds on December 24, 2026.
 Active work time was not tracked separately. The review ZIP includes
 `GIT_HISTORY.txt` with hashes and subjects only.
 
-1. **Agent tools and skill.** Expose the report through MCP, implement and
+1. **Agent tools and skill.** Independently challenge reporting, implement and
    test a guarded write operation, document its safeguards and provide an
    installable overnight review skill with a working agent configuration.
 2. **Dashboard.** Build and containerize the paginated job view with create,
