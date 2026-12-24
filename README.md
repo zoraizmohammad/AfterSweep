@@ -25,6 +25,10 @@ Tests publish no host ports and remove their own
 containers, network and database on exit. No host language runtime, `.env`,
 seed data, model or key is required.
 
+For the progress ZIP, extract it into a fresh folder and run the command from
+`AfterSweep/`. Preserve normal file permissions so the non-root container
+users can read the copied Python files.
+
 The first build needs network access to download images and pinned Python
 packages. The backend owns migrations and waits for the database health check.
 The test script creates its own Compose project and preserves the test exit

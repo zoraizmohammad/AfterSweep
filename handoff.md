@@ -585,3 +585,15 @@ The orchestrator owns the local archive and final comparison against committed f
 ### 2026-12-24T05:56:09Z · P2 step 10 · Packaging checkpoint
 
 The orchestrator verified local guide links and commit subjects, inspected `git diff --cached` and ran `git diff --cached --check`. Only README.md and handoff.md changed. No uncommitted implementation work. Next, commit this evidence, package the 44 tracked files and sanitized GIT_HISTORY.txt in `../AfterSweep_Progress_01-10.zip`, reopen and compare every entry with Git, then test the extracted copy. The orchestrator reports the final hash and verification separately so the ZIP can match the commit exactly.
+
+### 2026-12-24T05:56:30Z · P2 step 10 · Archive extraction failure
+
+After documentation commit c333916 the orchestrator reopened the first ZIP and verified file names and bytes. Running `unzip -q` and then `make test` in the extracted AfterSweep folder exited 2. Both containers reported permission denied opening /app/manage.py and /app/server.py. The packager outside Git had written owner-only files. The failed log is in /tmp/as-step10.bOHoDPJz/archive-test.log. Next, the orchestrator corrects archive permissions and infrastructure independently reviews the failure.
+
+### 2026-12-24T05:56:52Z · P2 step 10 · Archive correction
+
+The orchestrator set Unix file modes in the external ZIP writer to match Git and added mode checks alongside CRC and byte comparisons. Infrastructure independently confirmed the root-owned copies were unreadable to the containers’ non-root users with mode 0600. `git ls-tree -r HEAD` showed mode 100644 for all 44 tracked files. All 45 corrected ZIP entries including GIT_HISTORY.txt matched this mode. No Dockerfile or product change needed. Next, finish the clean extraction test.
+
+### 2026-12-24T05:57:08Z · P2 step 10 · Extracted copy passed
+
+The orchestrator verified readable permissions after a fresh unzip. `make test` exited 0, all 28 Django tests passed in 0.202s, no migration drift, SDK initialized and rejected 15 invalid calls, and all 26 jobs and 30 events matched after reads. Next, the orchestrator records the issue, regenerates the archive from the final documentation commit and asks the judge to rerun the same extraction check independently.
