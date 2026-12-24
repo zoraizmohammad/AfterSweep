@@ -76,6 +76,7 @@ check_reads() {
 "${compose[@]}" exec -T backend python manage.py test --noinput
 "${compose[@]}" exec -T mcp python -m unittest test_handoff
 "${client[@]}" --setup
+"${compose[@]}" exec -T mcp python - < dev/frontend_smoke.py
 before=$(snapshot)
 IFS="$separator" read -r job_count status_count receipts mapping stamps original _ <<< "$before"
 [[ "$job_count:$status_count:$receipts:$mapping" == 26:30:0: ]] || fail "Expected 26 jobs, 30 events and no receipts before seed."

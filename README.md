@@ -6,7 +6,8 @@ Django records job changes in PostgreSQL. A separate
 Model Context Protocol (MCP) service reads current jobs and the morning report
 and can create one pending job per request through Django's REST API.
 The [shift brief](#install-the-read-only-shift-brief-in-codex) answers the
-question with one report call. The web dashboard is still to come.
+question with one report call. The [browser overview](http://127.0.0.1:8080)
+shows current counts across the installation, including older failures.
 
 Django owns validation, transactions, status ordering and reporting SQL.
 The MCP server maps three named tools to fixed internal HTTP endpoints.
@@ -25,7 +26,10 @@ make test
 The test project publishes no ports. It builds the images, initializes PostgreSQL,
 applies and checks migrations, runs Django tests and exercises the MCP SDK over
 HTTP against the same REST data. SQL snapshots check read isolation and the
-exact rows added by writes. The harness removes its own resources on exit.
+exact rows added by writes. A smoke check in the existing MCP container
+fetches the page and its CSS and JavaScript, then compares proxied jobs and
+report data with the REST fixture. It makes no writes and requires no browser.
+The harness removes its own resources on exit.
 No prior startup, seed, host language runtime, environment file, LLM or API
 key is required.
 
@@ -47,20 +51,34 @@ upstream responses and network checks for all three tools.
 
 | Working environment | Effect |
 | --- | --- |
-| `make build` | Build the Django and MCP images. |
+| `make build` | Build the frontend, Django and MCP images. |
 | `make up` | Start the local services and wait for readiness. |
 | `make seed` | Start the backend and database if needed, then refresh the eight demo jobs. |
 | `make stop` | Stop the services. |
 | `make clean` | Remove the working containers and network while keeping the database volume. |
 
-After startup, open [Django health](http://127.0.0.1:8000/health/) to check
+## Browser overview
+
+Run `make up` and open [AfterSweep](http://127.0.0.1:8080). Use **Refresh**
+to fetch a new snapshot. The four counts show the current state of all
+retained jobs at the displayed UTC time. An unavailable report shows an
+error and dashes in place of counts. Job listing and editing are pending.
+
+Non-root Nginx serves semantic HTML, CSS and a native JavaScript module.
+This single read needs no framework, Node installation or asset build.
+The browser requests `/api/handoff/` on its own origin. Nginx forwards
+`/api/` to Django as `backend:8000` without rewriting the URI or retrying
+requests. This keeps signed cursors and keyed writes intact without a CORS
+exception. There is no browser proxy to MCP.
+
+Open [Django health](http://127.0.0.1:8000/health/) to check
 PostgreSQL. The MCP endpoint is `http://127.0.0.1:8001/mcp`. The server and
-client share one image with MCP SDK 1.26.0. The dashboard is pending.
+client share one image with MCP SDK 1.26.0.
 
 ## Try an overnight sweep
 
-Run `make up` and then `make seed`. The command prints a fresh UTC anchor
-`T` and the database ID for each reference below. Use those IDs in the API.
+After `make up`, run `make seed` and refresh the overview. Seeding prints a
+fresh UTC anchor `T` and each reference’s database ID. Use those IDs in the API.
 The references identify demo records across runs, even when names repeat.
 Reseeding resets the demo histories relative to the new anchor, including
 changes you made to those demo jobs. Other jobs and their histories stay intact.
@@ -271,9 +289,9 @@ to return ten matches. A maintained current-state index could speed up sparse
 filters at the cost of extra work and consistency checks on writes.
 
 The handoff summarizes all jobs without sending them all to an agent. Its
-single statement still processes history before the cutoff. The planned UI
-should request pages and refresh after mutations. Neither UI performance nor
-million-job latency has been measured. See [plans and sizes](dev/review.md).
+single statement still processes history before the cutoff. The overview
+reads one report per load or refresh. The planned job list will request pages.
+Neither UI performance nor million-job latency has been measured. See [plans and sizes](dev/review.md).
 
 ## Create a job
 
@@ -346,8 +364,8 @@ See [the handoff](handoff.md) for progress and remaining work, and
 
 ## Remaining work and evidence
 
-- Build and containerize the dashboard with pagination, creation, status changes,
-  deletion, refresh and visible API errors.
+- Extend the overview with a paginated job list, creation, status changes,
+  deletion, refresh after mutations and visible API errors.
 - Evaluate live model behavior, rehearse the clean setup and seeded workflow,
   and verify reviewer access to the repository and original session evidence.
   Transcripts and recordings are kept separately. Links are pending.

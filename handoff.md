@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 4 · Step 21 PASS.** Database outages and inconsistent reports now surface as errors. No frontend built. No open decisions.
-Next, the orchestrator awaits step 22. Step 19 remains skipped. Step 28 is scheduled for live agent evaluation and step 29 for performance experiments.
+**Phase 4 · Step 22 PASS.** Responsive overview and same-origin Django proxy verified on port 8080. Job list and editing remain pending. No open decisions.
+Next, the orchestrator awaits step 23. Step 19 remains skipped. Step 28 is scheduled for live agent evaluation and step 29 for performance experiments.
 Resume with `git status -sb` and `git log -1 --oneline`.
 
 ## Progress
@@ -13,7 +13,7 @@ Resume with `git status -sb` and `git log -1 --oneline`.
 | 1. Engineering foundation | 1–3 | PASS · cold test and failure path verified |
 | 2. Jobs and first MCP read | 4–10 | PASS · two clean runs and live cursor challenge |
 | 3. Agent tools and skill | 11–20 | PASS · SDK, skill and client policy verified |
-| 4. Dashboard | 21–27 | In progress · API error handling verified |
+| 4. Dashboard | 21–27 | In progress · browser foundation verified |
 | 5. Evaluation and delivery | 28–34 | Pending |
 
 ## Delivery requirements to carry forward
@@ -762,3 +762,23 @@ The judge’s predeclared expectations and observations use PENDING/RUNNING/COMP
 - **19:35:11Z** Independent judge **PASS**. `make test` exited 0 with 44 Django tests, four controlled MCP tests, 11 network SDK sessions and no migration drift. Judge compared all three tool definitions against df8cd1a with exact equality. Real model behavior remains unverified. Logs in /tmp/as-step21.t7Hq3PtT/ outside Git, separate from original session evidence.
 - **19:35:27Z** Orchestrator confirmed a successful job list after recovery, removed disposable Compose resources, checked empty container and volume lists and retired Colima as21. Updated README.md error guidance and AGENTS.md time tracking.
 - **19:35:57Z** Active duration through staged review was 180 seconds starting at 19:32:57Z, including checks with parallel work counted once. Orchestrator to commit locally and await step 22. No frontend changes.
+
+### 2026-12-24 · P4 step 22 · Frontend foundation
+
+- **19:43:12Z** Orchestrator started timing. Clean main at fb7f360 via `git status -sb` and `git log -3 --oneline`. Read AGENTS.md, current handoff, README, Compose, Makefile and dev/test.sh. Default Docker and Compose unavailable.
+- **19:43:24Z** Judge predeclared independent readiness, network isolation, MIME, proxy, cursor, replay and cleanup checks. Ordinary frontend, infrastructure and judge tasks ran in parallel with separate ownership.
+- **19:43:40Z** Eight offline watcher tests passed via `python3 -B -m unittest discover -s dev -p 'test_watch.py'`.
+- **19:43:44Z** Optional browser probe could not resolve Playwright from the local uv cache.
+- **19:43:48Z** Judge added dev/frontend_smoke.py and a dev/test.sh invocation after the existing 26-job fixture. Reads use the MCP image's Python and HTTPX. No additional setup writes or host runtime.
+- **19:43:57Z** Orchestrator used `uv run --no-project --with playwright` outside the repository to launch Chrome for supplementary checks. No project dependency.
+- **19:44:07Z** Checksum-verified Compose 2.40.3 and temporary Colima as22 ready. Infrastructure added frontend/Dockerfile, default.conf and both Compose entries. Non-root Nginx resolves backend:8000 through Docker DNS. Only /api/ is proxied, with retries disabled. Existing Make targets already span all services.
+- **19:44:39Z** Frontend/product specialist completed frontend/public/{index.html,styles.css,app.js}. Native HTML, CSS and one module fit a single snapshot and manual refresh without a framework or build chain.
+- **19:45:00Z** Judge's as22judge project passed readiness, UID 101 and no published ports. Separate network probes verified UTF-8, signed cursors both ways, keyed POST, replay, conflict, PATCH, empty DELETE 204, late retry, 400/404/405/415 and no MCP route or broad CORS. Backend logs showed one request per mutation. Evidence in /tmp/as22-judge.Y4rF40rq/.
+- **19:45:27Z** Orchestrator ran `make build`, `make up`, `make seed` and optional Chrome checks at 320, 390 and 1350 px. Empty and seeded views matched Django. Refresh, simulated 503 and recovery passed. Frontend specialist also checked malformed responses and seven widths.
+- **19:45:34Z** Judge **PASS** on initial clean-copy `make test` with PATH restricted to Make, Bash and Docker plus Compose plugin. 44 Django tests, four MCP tests, frontend smoke and 11 SDK sessions passed with existing populations unchanged.
+- **19:45:54Z** Orchestrator ran `make stop`, `make clean`, `make up` and compared the job page via curl and cmp. All eight records survived. Stop returned success but the existing Django development server exited 137 after ten seconds. Returned to infrastructure for investigation.
+- **19:46:10Z** Infrastructure set backend stop_signal to SIGINT in docker-compose.yml so Django runserver as PID 1 receives its normal interrupt. A repeat stop of the original container confirmed exit 137 without OOM.
+- **19:46:58Z** Orchestrator repeated `make up`, `make stop`, `make clean`, `make up`. All four exited 0 and the original eight-job response still matched byte for byte.
+- **19:47:05Z** Independent judge **PASS** after second restricted-PATH clean-copy `make test` exited 0 with all 44 Django tests, four MCP tests, smoke and 11 SDK sessions passing. No migration drift. Logs under /tmp/as-step22.7o0pmrku/ outside Git.
+- **19:47:16Z** Orchestrator verified reseed through the proxy, removed temporary as22live and Colima as22, confirmed no temporary containers or volumes remained. README.md documents the browser origin, proxy boundary and setup.
+- **19:47:33Z** Active work through staged review was 261 seconds from 19:43:12Z, counting parallel tasks once. Orchestrator verified the staged application and harness against the tested copy. Next, commit locally and await step 23.

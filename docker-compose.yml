@@ -16,6 +16,8 @@ services:
 
   backend:
     build: ./backend
+    # Django runserver handles Ctrl-C when it runs as container PID 1.
+    stop_signal: SIGINT
     environment:
       <<: *postgres
       POSTGRES_HOST: db
@@ -24,6 +26,17 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health/', timeout=2).close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
       interval: 2s
       timeout: 3s
       retries: 20
