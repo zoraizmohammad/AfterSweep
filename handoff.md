@@ -2,16 +2,16 @@
 
 ## Current checkpoint
 
-**Phase 1 PASS · Step 3 complete.** Cold and repeat `make test` passed. No open decisions.
-Next, the orchestrator awaits prompt 4. Resume with `git status -sb` and `git log -1 --oneline`.
-Tests need a running Docker engine and Compose v2. The temporary review engine is gone.
+**Phase 2 · Step 4 PASS.** Atomic job creation is verified on PostgreSQL.
+No open questions. The orchestrator awaits step 5. The temporary Docker engine is gone.
+Resume with `git status -sb` and `git log -1 --oneline`.
 
 ## Progress
 
 | Phase | Prompts | State |
 | --- | --- | --- |
 | 1. Engineering foundation | 1–3 | PASS · cold test and failure path verified |
-| 2. Jobs and first MCP read | 4–10 | Pending |
+| 2. Jobs and first MCP read | 4–10 | In progress · job creation |
 | 3. Agent tools and skill | 11–20 | Pending |
 | 4. Dashboard | 21–27 | Pending |
 | 5. Evaluation and delivery | 28–34 | Pending |
@@ -186,3 +186,55 @@ The judge reran `make test` on the unchanged client with the corrected cleanup s
 ### 2026-12-24T05:10:53Z · P1 step 3 · Checkpoint
 
 The orchestrator removed only the new review VM and its disposable data with `colima delete aftersweep-review --force --data` and removed the temporary Compose binary. `colima list` and `docker context ls` confirmed the original stopped profile and default context. The default host still lacks a running engine and Compose plugin. The review ran on Linux ARM64. AMD64 pins were checked statically. The orchestrator updated this handoff, reviewed `git diff --cached` and checked whitespace. No open questions. Next, commit locally and wait for the user’s next prompt.
+
+### 2026-12-24T05:11:32Z · P2 step 4 · Preflight
+
+The orchestrator read `AGENTS.md`, this record, Makefile, Compose, Dockerfiles, Django settings, client and test script. `git status -sb` showed clean main at `b44568d`. `docker compose version` again found no plugin. No files changed. Next, the orchestrator will restore the temporary test environment while the judge defines expectations.
+
+### 2026-12-24T05:11:41Z · P2 step 4 · Acceptance criteria
+
+The judge checked the notes and Git baseline before coding. Each valid POST must persist one trimmed job and one linked PENDING row, including duplicate names. Invalid input must leave both counts unchanged. A failure after the first insert must roll back both. The judge will check PostgreSQL constraints, index order, aware dates and cascade. No edits or blockers. The orchestrator delegated production code, harness integration and independent tests in parallel via ordinary tasks.
+
+### 2026-12-24T05:12:19Z · P2 step 4 · Test integration
+
+Infrastructure updated `backend/Dockerfile` and `dev/test.sh` so the same clean test command checks migrations and runs Django tests before the SDK client. `bash -n dev/test.sh`, `make -n test`, `git diff --check` and five mocked Bash cases passed. No new host dependency. Next, the judge checks test discovery.
+
+### 2026-12-24T05:12:24Z · P2 step 4 · Runtime restored
+
+The orchestrator used `curl` and `shasum -a 256 -c sum` for temporary Compose v2.40.3, then `colima start as-step4 --activate=false --cpu 2 --memory 3 --disk 12`. Docker 29.5.2 reported no images. `docker compose -f docker-compose.yml config -q` and `python3 -B -m unittest discover -s dev -p 'test_watch.py'` passed (eight tests). No repository settings changed. Next, the judge runs the isolated suite.
+
+### 2026-12-24T05:12:37Z · P2 step 4 · API contract
+
+The orchestrator updated `README.md` with a POST example and the expanded test flow. A flat `current_status` string keeps the response small. Invalid input returns 400 and unsupported content types return 415. `git diff --check` passed. No blockers. Next, the orchestrator compares responses to persisted rows.
+
+### 2026-12-24T05:13:14Z · P2 step 4 · Job creation
+
+The Django engineer added `backend/jobs/{__init__,models,services,views}.py`, the migrations package and `0001_initial.py`, and updated `backend/aftersweep/{settings,urls}.py`. Django 5.2.13 `manage.py makemigrations jobs`, `check` and the dry-run drift check succeeded. Local migration history was unavailable before container startup. The service trims and validates names before a single atomic block. The composite index starts with the foreign key to avoid a redundant single-column index. Next, the judge applies the schema on real PostgreSQL.
+
+### 2026-12-24T05:13:28Z · P2 step 4 · Acceptance run started
+
+The judge added `backend/jobs/tests.py` and started `make test` with an empty image cache. A test-only pre-save handler observes the job and interrupts the status insert without a production failure switch. No blockers. Next, the judge verifies the six cases and prior service checks.
+
+### 2026-12-24T05:13:35Z · P2 step 4 · Backend validation
+
+The Django engineer ran the pinned `uv run --offline` client probe against mocked persistence. It passed 23 invalid bodies, 10 invalid direct names, method and media checks, and creation with 120 emoji. No additional edits or blockers. Next, the judge checks persistence without mocks.
+
+### 2026-12-24T05:13:48Z · P2 step 4 · Direct HTTP and SQL evidence
+
+The orchestrator ran `docker compose -p as4-http-check -f docker-compose.yml up --build --wait --wait-timeout 90 backend`, then used `exec -T` for Python HTTP requests and `psql` queries. Two requests returned 201 with distinct IDs 1 and 2 for the same trimmed name. An extra status, duplicate key and blank name each returned 400. SQL showed two jobs with one PENDING row each, three timezone-aware columns and the index on job_id, timestamp DESC, id DESC. No edits or blockers. The disposable stack was removed with `down -v --rmi local`. Next, the judge verifies rollback.
+
+### 2026-12-24T05:14:00Z · P2 step 4 · Judge verdict
+
+**PASS for step 4.** Cold `make test` exited 0 with no missing migrations. The judge’s six PostgreSQL tests confirmed duplicate names, input rejection, constraints, Django cascade, index order and rollback. The injected exception left both tables empty after the job had been observed, and a retry succeeded. Health and MCP initialization passed with protocol 2025-11-25 and zero tools. No test resources remained. No changes or blockers. Next, the orchestrator repeats the earlier negative exit check.
+
+### 2026-12-24T05:14:14Z · P2 step 4 · Regression probe setup failed
+
+The orchestrator used `git checkout-index` to create a disposable copy, added an assertion only there and created a sentinel volume. The zsh wrapper used the read-only variable `status` and stopped before Make started. No repository changes. Next, the orchestrator reruns with a different variable.
+
+### 2026-12-24T05:14:37Z · P2 step 4 · Failure propagation confirmed
+
+The orchestrator switched the wrapper variable to `rc` and ran `make test` with an inherited sentinel project name in the temporary copy. All six Django tests and MCP initialization passed before the deliberate assertion. Make reported recipe status 1 and exited 2. `docker volume inspect` confirmed the empty sentinel survived. After removing that sentinel, Docker listed no containers, volumes or test networks. No repository changes or blockers. Next, the orchestrator runs the original suite again.
+
+### 2026-12-24T05:15:04Z · P2 step 4 · Checkpoint
+
+The orchestrator reran the unmodified `make test` (exit 0 at 05:15:00Z). No model drift, all six tests passed, PostgreSQL health and MCP initialization passed and no test resources remained. `colima delete as-step4 --force --data` retired only the temporary VM. Removed the temporary Compose binary. `colima list` confirmed the original profile stayed stopped. `git diff --cached` and `git diff --cached --check` covered the backend, harness, README and handoff. No blockers. The default host still needs a running Docker engine and Compose v2. Next, the orchestrator commits locally and waits for step 5.

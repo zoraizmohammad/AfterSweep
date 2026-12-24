@@ -19,8 +19,9 @@ make test
 ```
 
 This builds the images, starts an isolated PostgreSQL database, applies Django
-migrations and runs a containerized Python client. It checks database access
-through Django, initializes a Streamable HTTP MCP session and verifies that
+migrations and checks for missing migrations. It runs Django's tests against
+PostgreSQL, including rollback between the job and status inserts. A containerized
+client checks database access through Django, initializes an MCP session and verifies that
 the tool list is empty. Tests publish no host ports and remove their own
 containers, network and database on exit. No host language runtime, `.env`,
 seed data, model or key is required.
@@ -34,8 +35,26 @@ seed data, model or key is required.
 
 After startup, open [Django health](http://127.0.0.1:8000/health/) to check
 PostgreSQL. The MCP endpoint is `http://127.0.0.1:8001/mcp`. The server and
-client share one image with MCP SDK 1.26.0. This checkpoint covers connectivity.
-Jobs, tools, the skill, sample data and the dashboard are still pending.
+client share one image with MCP SDK 1.26.0. Job listing, status changes, deletion,
+MCP tools, the skill, sample data and the dashboard are still pending.
+
+## Create a job
+
+With `make up` running, send a JSON object containing only a name.
+
+```sh
+curl -i http://127.0.0.1:8000/api/jobs/ \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"  Wing sweep  "}'
+```
+
+HTTP 201 returns the job's `id`, trimmed `name` (`Wing sweep`), `created_at`,
+`updated_at` and `current_status` (`PENDING`). The job and its initial history
+entry commit together. Reusing a name creates a distinct job.
+
+Names must contain 1–120 characters after trimming. Invalid JSON, invalid names
+and extra fields (including an initial status) return 400. Use `application/json`
+to avoid a 415 response.
 
 See [the handoff](handoff.md) for progress and remaining work, and
 [the contributor guide](AGENTS.md) for roles, checks and Git conventions.

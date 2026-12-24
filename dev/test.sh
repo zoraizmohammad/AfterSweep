@@ -19,4 +19,6 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 "${compose[@]}" up --build --wait --wait-timeout 90
+"${compose[@]}" exec -T backend python manage.py makemigrations --check --dry-run
+"${compose[@]}" exec -T backend python manage.py test --noinput
 "${compose[@]}" run --rm --no-deps -T mcp python client.py
