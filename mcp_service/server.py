@@ -1,7 +1,7 @@
 """AfterSweep's Streamable HTTP endpoint."""
 
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Annotated, Literal, TypedDict
 
 import httpx
@@ -15,6 +15,7 @@ from pydantic import AfterValidator, Field, TypeAdapter, ValidationError, with_c
 JOBS_URL = "http://backend:8000/api/jobs/"
 HANDOFF_URL = "http://backend:8000/api/handoff/"
 MAX_LIMIT = 50
+EXAMPLE_LIMIT = 5
 Status = Literal["PENDING", "RUNNING", "COMPLETED", "FAILED"]
 Cursor = Annotated[str, Field(min_length=1, max_length=256)]
 JobId = Annotated[int, Field(ge=1, lt=2**63)]
@@ -120,7 +121,7 @@ class MorningHandoff(TypedDict):
     failure_events: Count
     affected_jobs: Count
     affected_now: StatusCounts
-    open_examples: Annotated[list[OpenExample], Field(max_length=5)]
+    open_examples: Annotated[list[OpenExample], Field(max_length=EXAMPLE_LIMIT)]
     truncated: bool
 
 
@@ -205,6 +206,34 @@ async def list_jobs(arguments: dict) -> JobPage:
     return page
 
 
+def check_report(report: MorningHandoff) -> None:
+    start = datetime.fromisoformat(report["start"])
+    end = datetime.fromisoformat(report["end"])
+    if end - start != timedelta(hours=24):
+        raise ToolError("Morning report does not cover exactly 24 hours.")
+
+    affected = report["affected_jobs"]
+    events = report["failure_events"]
+    states = report["affected_now"]
+    if (
+        sum(states.values()) != affected
+        or affected > events
+        or (affected == 0 and events > 0)
+        or any(count > report["current"][state] for state, count in states.items())
+    ):
+        raise ToolError("Morning report has inconsistent failure or status counts.")
+
+    failed = states["FAILED"]
+    examples = report["open_examples"]
+    if (
+        len(examples) != min(failed, EXAMPLE_LIMIT)
+        or report["truncated"] != (failed > EXAMPLE_LIMIT)
+        or len({item["id"] for item in examples}) != len(examples)
+        or any(not start <= datetime.fromisoformat(item["status_timestamp"]) < end for item in examples)
+    ):
+        raise ToolError("Morning report has inconsistent unresolved job examples.")
+
+
 async def get_morning_handoff(arguments: dict) -> MorningHandoff:
     if arguments:
         raise ToolError("get_morning_handoff takes no arguments.")
@@ -223,9 +252,11 @@ async def get_morning_handoff(arguments: dict) -> MorningHandoff:
     if media_type != "application/json":
         raise ToolError("Invalid morning report content type.")
     try:
-        return REPORT.validate_json(response.content)
+        report = REPORT.validate_json(response.content)
     except ValidationError:
         raise ToolError("Invalid morning report data.") from None
+    check_report(report)
+    return report
 
 
 CREATION_UNCERTAIN = (

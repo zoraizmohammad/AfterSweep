@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 3 · Step 20 PASS.** Independent MCP and skill review complete. No step 19 artifacts were present. Live model evaluation remains optional and unverified.
-Next, await step 21 for the dashboard. No open decisions. See dev/review.md for scope and measurements.
+**Phase 4 · Step 21 PASS.** Database outages and inconsistent reports now surface as errors. No frontend built. No open decisions.
+Next, the orchestrator awaits step 22. Step 19 remains skipped. Step 28 is scheduled for live agent evaluation and step 29 for performance experiments.
 Resume with `git status -sb` and `git log -1 --oneline`.
 
 ## Progress
@@ -13,7 +13,7 @@ Resume with `git status -sb` and `git log -1 --oneline`.
 | 1. Engineering foundation | 1–3 | PASS · cold test and failure path verified |
 | 2. Jobs and first MCP read | 4–10 | PASS · two clean runs and live cursor challenge |
 | 3. Agent tools and skill | 11–20 | PASS · SDK, skill and client policy verified |
-| 4. Dashboard | 21–27 | Pending |
+| 4. Dashboard | 21–27 | In progress · API error handling verified |
 | 5. Evaluation and delivery | 28–34 | Pending |
 
 ## Delivery requirements to carry forward
@@ -745,3 +745,20 @@ The judge’s predeclared expectations and observations use PENDING/RUNNING/COMP
 - **19:12:15Z** Independent judge **PASS** for Phase 3. No production changes required. Dashboard, live model evaluation and final submission remain open.
 - **19:13:42Z** Orchestrator executed the Bash reproduction block from dev/review.md. Both optional experiments passed and cleaned up. Logs outside Git at /tmp/as-step20.ASZiY7pt/{first,negative,second,metrics2,judge-payload,approval,reproduce}.log. Active work time unknown. Original session evidence remains separate from this log.
 - **19:14:28Z** Orchestrator inspected the staged changes and checked whitespace. Next, commit locally, export the Git tree plus sanitized history, and verify the exact extraction and non-root access. Report final results separately to keep the archive unchanged.
+
+### 2026-12-24 · P4 step 21 · Database failures and report consistency
+
+- **19:32:57Z** Orchestrator started active timing. Clean main at df8cd1a matched the reviewed archive via `git status -sb` and `git log -4 --oneline`. Read AGENTS.md, handoff, roles, README, dev/review.md, implementation, tests and original brief via offline pypdf. Earlier active time unknown. Step 19 remains skipped. Schedule real-model skill selection, reporting and write safety for step 28 and repeatable dataset, query plan, latency and payload experiments for step 29. Step 20 measurements remain separate.
+- **19:33:09Z** Judge predeclared safe 503s, uncertain commits, valid controls and rejected report contradictions. Default Docker daemon and Compose absent. Orchestrator prepared a separate engine and verified Compose 2.40.3 by checksum.
+- **19:33:22Z** Infrastructure wired MCP handler tests into mcp_service/Dockerfile and dev/test.sh. `bash -n dev/test.sh`, `make -n test` and diff checks passed. Ordinary role tasks ran in parallel with separate ownership.
+- **19:33:28Z** Frontend/product specialist corrected README.md scope and separated empty and seeded scripted checks. Judge added backend/jobs/test_database_errors.py with before-query and post-commit OperationalError cases.
+- **19:33:49Z** Orchestrator started isolated Colima as21 and Compose project as21red. Eight watcher tests passed separately via `python3 -B -m unittest discover -s dev -p 'test_watch.py'`.
+- **19:33:56Z** Judge added mcp_service/test_handoff.py with controlled HTTP responses. Both regression files remained unchanged through verification.
+- **19:33:58Z** MCP specialist ran `python -m unittest test_handoff` via pinned offline uv. The existing schema accepted 15 contradictory reports. The orchestrator separately reproduced all 15 using df8cd1a in Docker.
+- **19:34:09Z** Django specialist ran `python manage.py test jobs.test_database_errors --noinput` in the disposable backend. Six 500 responses instead of 503 covered listing, both POST modes, PATCH, DELETE and lost commit acknowledgement.
+- **19:34:18Z** MCP specialist added post-schema checks in mcp_service/server.py for window duration, event relationships, cohort totals and bounds, distinct example IDs, timestamps, exact count and truncation. Same four test methods passed including empty, recovered, truncated and malformed controls.
+- **19:34:41Z** Django specialist rebuilt backend/jobs/views.py via Compose and reran both tests successfully. Database and interface errors are caught outside the transaction. A simulated lost acknowledgement left one actual job, event and receipt. The same key and name recovered its ID without another write.
+- **19:34:54Z** Orchestrator stopped only the disposable database and sent real HTTP requests. All six database-dependent requests returned sanitized JSON 503s, with uncertainty for writes. Three validation errors returned 400 and an unsupported method 405. Restart restored service.
+- **19:35:11Z** Independent judge **PASS**. `make test` exited 0 with 44 Django tests, four controlled MCP tests, 11 network SDK sessions and no migration drift. Judge compared all three tool definitions against df8cd1a with exact equality. Real model behavior remains unverified. Logs in /tmp/as-step21.t7Hq3PtT/ outside Git, separate from original session evidence.
+- **19:35:27Z** Orchestrator confirmed a successful job list after recovery, removed disposable Compose resources, checked empty container and volume lists and retired Colima as21. Updated README.md error guidance and AGENTS.md time tracking.
+- **19:35:57Z** Active duration through staged review was 180 seconds starting at 19:32:57Z, including checks with parallel work counted once. Orchestrator to commit locally and await step 22. No frontend changes.

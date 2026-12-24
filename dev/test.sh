@@ -74,6 +74,7 @@ check_reads() {
 "${compose[@]}" up --build --wait --wait-timeout 90
 "${compose[@]}" exec -T backend python manage.py makemigrations --check --dry-run
 "${compose[@]}" exec -T backend python manage.py test --noinput
+"${compose[@]}" exec -T mcp python -m unittest test_handoff
 "${client[@]}" --setup
 before=$(snapshot)
 IFS="$separator" read -r job_count status_count receipts mapping stamps original _ <<< "$before"

@@ -52,7 +52,7 @@ Ask the user once in chat with the ID, options, recommendation, impact and indep
 
 Only the orchestrator writes `handoff.md`. Refresh the short checkpoint at the top with current progress, open IDs, blockers and next owner. Check it against Git and the chronological record before resuming.
 
-Append a concise entry for each material step with the observed timestamp and time zone, phase and step, worker, scope and dependencies, decisions and reasons, changed paths, commands run, results, blockers, supporting evidence and next action with owner. Workers supply these details when reporting. Log a failure and its correction separately. Preserve prior entries and mark missing facts unknown. Keep genuine session transcripts outside the repository and exclude credentials from records.
+Append a concise entry for each material step with the observed timestamp and time zone, phase and step, worker, scope and dependencies, decisions and reasons, changed paths, commands run, results, blockers, supporting evidence and next action with owner. Workers supply these details when reporting. Log a failure and its correction separately. From step 21 onward, record active duration from observed start and stop times, excluding pauses and counting parallel work once. Preserve prior entries and mark missing facts unknown. Keep genuine session transcripts outside the repository and exclude credentials from records.
 
 ### Git
 

@@ -1,6 +1,6 @@
 # AfterSweep
 
-> Which jobs from my overnight simulation sweep still need attention?
+> Across all jobs retained on this installation, which failed in the last 24 hours and still need attention?
 
 Django records job changes in PostgreSQL. A separate
 Model Context Protocol (MCP) service reads current jobs and the morning report
@@ -42,7 +42,8 @@ database default and a persistent development volume. Keep it off public network
 
 The [Phase 3 review](dev/review.md) covers clean runs, the intentional
 failure control, client approvals and optional measurements. The latest
-suite includes 42 Django tests plus network checks for all three tools.
+suite includes 44 Django tests, four MCP handler tests with controlled
+upstream responses and network checks for all three tools.
 
 | Working environment | Effect |
 | --- | --- |
@@ -161,18 +162,22 @@ name you choose. Inspect the approval prompt. Decline to leave data unchanged.
 Approve only if you want a real record. Save the ID you supplied for retries.
 
 [Codex MCP settings](https://developers.openai.com/codex/mcp/) define
-`writes` by the tool's read-only annotation. In Codex CLI 0.179.0, a local
-scripted app-server check discovered the copied skill and all three tools.
-Both reads completed without prompting. `create_pending_job` requested
-approval and declining left PostgreSQL empty. This checks client policy
-with scripted calls. Live model behavior remains to be evaluated.
+`writes` by the tool's read-only annotation. Separate scripted checks with
+Codex CLI 0.179.0 used an empty database and a seeded database. Each check
+discovered the copied skill and all three tools. Both reads ran without
+prompting. Declining the approval request for `create_pending_job` left each
+database unchanged. The empty database stayed empty, and the seeded one
+retained eight jobs, 26 status events and zero creation receipts.
+Real model behavior remains unverified.
 
 ### Read jobs through MCP
 
 Call `get_morning_handoff` with `{}` for the [morning report](#read-the-morning-report).
 One request to Django returns installation-wide totals and up to five examples
 without paging through jobs. When `truncated` is true, more affected jobs are
-still failed. A tool error means the report is unavailable. Never interpret
+still failed. The server checks the 24-hour interval, event and job totals,
+status counts, example IDs and timestamps, and truncation before returning
+a report. A tool error means the report is unavailable. Never interpret
 it as zero failures.
 
 Call `list_jobs` for individual jobs by current state. For example, use
@@ -222,6 +227,14 @@ describe behavior. They cannot verify human permission. Keep approval for
 writes enabled in the client and never treat a job name as authorization.
 An agent can still create unlimited pending records by supplying fresh
 request IDs. This demo has no per-agent quota or rate limit.
+
+## When the database is unavailable
+
+Job and handoff endpoints return HTTP 503 with a JSON `error` message.
+A write may have committed before the connection failed. For keyed creation,
+retry only with the same key and name. For other writes, check the recorded
+state before deciding what to do. Repeating an unkeyed POST can duplicate a
+job, and repeating PATCH appends another event.
 
 ## List jobs
 
@@ -338,8 +351,9 @@ See [the handoff](handoff.md) for progress and remaining work, and
 - Evaluate live model behavior, rehearse the clean setup and seeded workflow,
   and verify reviewer access to the repository and original session evidence.
   Transcripts and recordings are kept separately. Links are pending.
-- Active time was not tracked. The [engineering log](handoff.md) records
-  timestamps and decisions. The review ZIP includes commit hashes and subjects
+- Active time tracking began in Phase 4. Earlier active time is unknown.
+  The [engineering log](handoff.md) records durations and decisions.
+  The review ZIP includes commit hashes and subjects
   in `GIT_HISTORY.txt`.
 
 ## Optional alerts for development questions

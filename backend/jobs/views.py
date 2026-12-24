@@ -2,7 +2,7 @@ import json
 import re
 
 from django.core.exceptions import RequestDataTooBig, TooManyFieldsSent, ValidationError
-from django.db import DatabaseError
+from django.db import DatabaseError, InterfaceError
 from django.http import HttpResponse, JsonResponse
 
 from .handoff import morning_handoff
@@ -52,6 +52,17 @@ def _method_not_allowed(allowed):
     )
 
 
+def _jobs_unavailable(request):
+    # The connection can fail after PostgreSQL commits but before it acknowledges.
+    if request.method == "GET":
+        message = "Job list unavailable."
+    elif request.method == "POST" and "Idempotency-Key" in request.headers:
+        message = "Creation outcome uncertain. Retry only with the same Idempotency-Key and name."
+    else:
+        message = "Write outcome uncertain. Check the current jobs before retrying."
+    return JsonResponse({"error": message}, status=503)
+
+
 def handoff(request):
     if request.method != "GET":
         return _method_not_allowed("GET")
@@ -59,7 +70,7 @@ def handoff(request):
         return JsonResponse({"error": "No query parameters are supported."}, status=400)
     try:
         return JsonResponse(morning_handoff())
-    except DatabaseError:
+    except (DatabaseError, InterfaceError):
         return JsonResponse({"error": "Handoff unavailable."}, status=503)
 
 
@@ -73,6 +84,8 @@ def jobs(request):
             return JsonResponse({"error": "Expected application/json."}, status=415)
         key = request.headers.get("Idempotency-Key")
         job, replayed = create_or_replay_job(_json_field(request, "name"), key)
+    except (DatabaseError, InterfaceError):
+        return _jobs_unavailable(request)
     except IdempotencyConflict:
         return JsonResponse({"error": "Key used for a different job name."}, status=409)
     except CreatedJobDeleted:
@@ -101,6 +114,8 @@ def job_detail(request, job_id):
         if request.content_type != "application/json":
             return JsonResponse({"error": "Expected application/json."}, status=415)
         job = append_status(pk, _json_field(request, "status_type"))
+    except (DatabaseError, InterfaceError):
+        return _jobs_unavailable(request)
     except Job.DoesNotExist:
         return JsonResponse({"error": "Job not found."}, status=404)
     except ValidationError as exc:
