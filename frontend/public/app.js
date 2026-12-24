@@ -1,4 +1,7 @@
+import { bindActions, setupActions } from "./actions.js";
+
 const refresh = document.querySelector("#refresh");
+const outcome = document.querySelector("#outcome");
 const lastRefresh = document.querySelector("#last-refresh");
 const feedback = document.querySelector("#feedback");
 const table = document.querySelector("#jobs");
@@ -32,6 +35,7 @@ function jobRow(job) {
   const badge = row.querySelector(".status");
   badge.dataset.status = job.current_status;
   badge.textContent = statuses[job.current_status];
+  bindActions(row, job);
   for (const field of ["created", "updated"]) {
     const time = row.querySelector(`.${field}`);
     const value = job[`${field}_at`];
@@ -64,7 +68,8 @@ function unavailable() {
   setBusy(false);
 }
 
-async function loadPage(target = cursors) {
+async function loadPage(target = cursors, afterWrite = false) {
+  if (!afterWrite) outcome.hidden = true;
   activeRequest?.abort();
   const request = new AbortController();
   activeRequest = request;
@@ -103,6 +108,12 @@ async function loadPage(target = cursors) {
       throw new Error("Invalid page");
     }
 
+    // The last row can leave a filtered page after a change or deletion.
+    // Step back at most once, even if other pages disappeared concurrently.
+    if (afterWrite && !navigating && !results.length && target.length > 1) {
+      return loadPage(target.slice(0, -1), true);
+    }
+
     // Commit navigation and refresh time only after every row renders successfully.
     rows.replaceChildren(...results.map(jobRow));
     cursors = target;
@@ -117,13 +128,27 @@ async function loadPage(target = cursors) {
       : noMatches;
     message(reset ? "Page link expired. Showing the first page." : "");
     setBusy(false);
-    if ((navigating || reset) && results.length) {
+    if (!afterWrite && (navigating || reset) && results.length) {
       table.focus({ preventScroll: true });
       (reset ? feedback : table).scrollIntoView({ block: "start" });
     }
   } catch {
     if (request === activeRequest) unavailable();
   }
+}
+
+// Keep the write result independent of the GET. A failed refresh must never
+// make a confirmed change look like a failed submission.
+function reconcile({ message, uncertain, createdStatus }) {
+  const filter = document.querySelector("[name=status]:checked").value;
+  const outside = createdStatus && filter && filter !== createdStatus;
+  outcome.textContent = message + (outside ? " Outside the current filter." : "");
+  outcome.classList.toggle("error", Boolean(uncertain));
+  outcome.hidden = false;
+  outcome.tabIndex = -1;
+  outcome.focus({ preventScroll: true });
+  outcome.scrollIntoView({ block: "nearest" });
+  loadPage(createdStatus && !outside ? [null] : cursors, true);
 }
 
 function restart() {
@@ -146,4 +171,5 @@ window.addEventListener("offline", () => {
   activeRequest = null;
   unavailable();
 });
+setupActions(reconcile, statuses);
 restart();

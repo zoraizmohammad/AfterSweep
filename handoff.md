@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 4 · Step 23 PASS.** Read-only Jobs dashboard verified on desktop and mobile Chrome. No open decisions or blockers.
-Next, the orchestrator awaits step 24. Editing remains pending. Step 19 remains skipped. Step 28 is scheduled for live agent evaluation and step 29 for performance experiments.
+**Phase 4 · Step 24 PASS.** Dashboard creation, status changes and deletion verified through Chrome, REST and PostgreSQL. No open decisions or blockers.
+Next, the orchestrator awaits step 25. Step 19 remains skipped. Step 28 is scheduled for live agent evaluation and step 29 for performance experiments.
 Resume with `git status -sb` and `git log -1 --oneline`.
 
 ## Progress
@@ -13,7 +13,7 @@ Resume with `git status -sb` and `git log -1 --oneline`.
 | 1. Engineering foundation | 1–3 | PASS · cold test and failure path verified |
 | 2. Jobs and first MCP read | 4–10 | PASS · two clean runs and live cursor challenge |
 | 3. Agent tools and skill | 11–20 | PASS · SDK, skill and client policy verified |
-| 4. Dashboard | 21–27 | In progress · job explorer verified |
+| 4. Dashboard | 21–27 | In progress · dashboard mutations verified |
 | 5. Evaluation and delivery | 28–34 | Pending |
 
 ## Delivery requirements to carry forward
@@ -799,3 +799,22 @@ The judge’s predeclared expectations and observations use PENDING/RUNNING/COMP
 - **20:05:16Z** Orchestrator’s repeat clean-copy `make test` exited 0 with PATH limited to Make, Bash and Docker with Compose. Both runs passed 44 Django and four MCP tests, 11 SDK sessions and frontend proxy smoke with no migration drift. Browser checks remain separate.
 - **20:05:29Z** Orchestrator compared frontend files and README.md with the tested copy using cmp. Removed only the temporary Compose stack, volume and as23 VM after confirming no remaining test containers or volumes.
 - **20:05:37Z** Active work to staged review was 293 seconds from 20:00:44Z, counting parallel tasks once. Next, orchestrator commits locally and awaits step 24.
+
+### 2026-12-24 · P4 step 24 · Job management
+
+- **20:10:04Z** Orchestrator checked clean 51e0f13, instructions, previous review, Django services, receipt, REST views and dashboard. By 20:10:21Z independent_judge defined browser, REST and PostgreSQL expectations before coding. Parallel frontend_product assignments split native dialogs and styling (dialogs24) from write behavior (actions24).
+- **20:10:42Z** Orchestrator started temporary Colima as24 with verified Compose 2.40.3. Separate as24live and as24check projects kept the judge's data independent from the internal browser probe. Eight offline watcher tests passed by 20:11:13Z.
+- **20:11:37Z** actions24 added frontend/public/actions.js. Save a trimmed name and cryptographic UUID before POST. Retry only deliberately, keeping the pair across reloads in session storage where available. Orchestrator integrated frontend/public/app.js with separate write and refresh feedback, existing stale-request guards and filter-aware reloads.
+- **20:11:41Z** Temporary Playwright image build failed because the ARM driver needed libatomic.so.1. The alternate Debian Chromium image built but reproduced the missing library at launch by 20:12:41Z.
+- **20:11:57Z** Orchestrator launched frontend via Compose. dialogs24 implemented native forms, ID-specific labels and deletion warning in frontend/public/index.html and styles.css. Judge extended dev/frontend_smoke.py with module, control and form checks.
+- **20:12:01Z** Chrome preview revealed wrapping of the Status action. The judge also observed it on the initial 1280px build.
+- **20:12:06Z** Judge's first conflict probe inspected the response list during Saving and raised IndexError. The request had yet to finish.
+- **20:12:15Z** dialogs24 tightened button spacing and adjusted the responsive breakpoint. At 20:12:25Z actions24 clarified separate creation after 409/410 and guarded restored data. Judge awaited terminal feedback and verified both real rejection codes.
+- **20:12:53Z** Orchestrator installed libatomic1 only in the disposable browser image. Chromium 156 at http://frontend:8080 lacked randomUUID. Two creates including 120 emoji used distinct valid v4 UUIDs via getRandomValues. PATCH and DELETE succeeded. PostgreSQL retained two unlinked receipts.
+- **20:13:00Z** Judge reproduced excessive reads after deleting on page three. Two simulated consecutive empty pages triggered three GETs.
+- **20:13:09Z** Orchestrator rebuilt app.js with fallback limited to a refresh of the current page. Wrote README.md guidance on intentional retries, tab lifetime and repeated events. Judge reran bounded.py at 20:13:16Z and saw exactly two GETs ending on page two.
+- **20:13:28Z** Orchestrator repeated the isolated `docker run --network as24check_default` Chromium test against final assets. Two more UUIDs and lifecycles passed. Four receipts, zero links.
+- **20:13:31Z** Independent judge **PASS** on 12 Chrome 159 scenarios via `uv run --offline --no-project --with playwright python`. Real 15-second timeout after commit and lost POST with duplicate submits and reload each replayed with one job, receipt and event. Verified Unicode, keyboard, 409/410, stale responses, gateway and JSON errors, confirmed creation despite failed refresh, filters and last-row removal. PostgreSQL showed PENDING then RUNNING twice for #69. Cancel kept it intact, 204 removed history and left its receipt. Lost PATCH and DELETE refreshed without resubmission. Reviewed screenshots across desktop and mobile. Layout passed ten widths. Evidence in /tmp/as24judge/final.log and timeout2.log. Other browser engines untested.
+- **20:13:50Z** Orchestrator's second restricted-PATH copy `make test` passed after pagination correction. Both runs passed 44 Django and four MCP tests, 11 SDK sessions, migration and expanded frontend smoke checks. Live browser tests separate.
+- **20:13:57Z** Orchestrator removed both disposable projects and the as24 VM, confirming zero containers and volumes before VM deletion.
+- **20:14:13Z** Active work to staged review was 249 seconds from 20:10:04Z counting parallel work once. Next, orchestrator commits locally and awaits step 25.

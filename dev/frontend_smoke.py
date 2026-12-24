@@ -15,6 +15,9 @@ class Assets(HTMLParser):
         super().__init__()
         self.styles = []
         self.modules = []
+        self.dialogs = set()
+        self.forms = 0
+        self.buttons = set()
 
     def handle_starttag(self, tag, attrs):
         fields = dict(attrs)
@@ -22,6 +25,13 @@ class Assets(HTMLParser):
             self.styles.append(fields["href"])
         if tag == "script" and fields.get("type") == "module":
             self.modules.append(fields["src"])
+        if tag == "dialog":
+            self.dialogs.add(fields.get("id"))
+        if tag == "form":
+            self.forms += 1
+        if tag == "button":
+            self.buttons.add(fields.get("id"))
+            self.buttons.update(fields.get("class", "").split())
 
 
 if not __debug__:
@@ -33,7 +43,11 @@ with httpx.Client(base_url=ORIGIN, timeout=5, trust_env=False) as http:
     assets = Assets()
     assets.feed(home.text)
     assert assets.styles and assets.modules
-    for path in assets.styles + assets.modules:
+    assert {"create-dialog", "status-dialog", "delete-dialog"} <= assets.dialogs
+    assert assets.forms >= 3
+    assert {"new-job", "change-status", "delete-job"} <= assets.buttons
+    # The entry module imports actions.js separately from the HTML.
+    for path in assets.styles + assets.modules + ["/actions.js"]:
         url = urljoin(str(home.url), path)
         assert url.startswith(ORIGIN + "/")
         asset = http.get(url).raise_for_status()

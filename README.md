@@ -68,7 +68,20 @@ the filter or page size (25 or 50) returns to the first page.
 **Refresh** reloads the current page. If it fails, the last successful time
 and rows stay visible with a stale-data warning. Try Refresh again when the
 connection recovers. If Django rejects an expired cursor, the dashboard tries
-the first page once with the current filter. The dashboard is read-only.
+the first page once with the current filter.
+
+**New job** records one pending job without launching a simulation. Names
+can contain up to 120 Unicode code points after trimming. If confirmation
+is lost, **Review job** reopens the original request. Choose **Retry creation**
+to reuse its name and key. The pair survives reloads in the same tab when
+session storage is available. Discarding it or closing the tab can lose the
+ability to retry safely. A fresh request can create a duplicate.
+
+Use **Status** to record a change. Applying the same status again adds
+another event. The dashboard never retries a status change automatically.
+If the outcome is uncertain, check the refreshed list before acting again.
+The trash button asks you to confirm the job ID and name before permanently
+removing its history. Write confirmations stay separate from refresh errors.
 
 Non-root Nginx serves semantic HTML, CSS and a native JavaScript module.
 The dashboard needs no framework, Node installation or asset build.
@@ -371,8 +384,8 @@ See [the handoff](handoff.md) for progress and remaining work, and
 
 ## Remaining work and evidence
 
-- Add job creation, status changes, deletion and refresh after mutations
-  to the dashboard.
+- Continue dashboard review across browsers and exercise the complete
+  workflow with reviewer data.
 - Evaluate live model behavior, rehearse the clean setup and seeded workflow,
   and verify reviewer access to the repository and original session evidence.
   Transcripts and recordings are kept separately. Links are pending.
