@@ -30,6 +30,11 @@ class Job(models.Model):
         ]
 
 
+class DemoJob(models.Model):
+    reference = models.PositiveSmallIntegerField(primary_key=True)
+    job = models.OneToOneField(Job, on_delete=models.CASCADE)
+
+
 class StatusType(models.TextChoices):
     PENDING = "PENDING"
     RUNNING = "RUNNING"

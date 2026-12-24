@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 2 · Step 7 PASS.** The only MCP tool is read-only `list_jobs`. No open decisions.
-Next, the orchestrator awaits step 8. The temporary Docker engine is gone.
+**Phase 2 · Step 8 PASS.** Repeatable overnight sweep and fixed fixture verified.
+Next, the orchestrator awaits step 9. No open decisions. The temporary engine is gone.
 Resume with `git status -sb` and `git log -1 --oneline`.
 
 ## Progress
@@ -11,7 +11,7 @@ Resume with `git status -sb` and `git log -1 --oneline`.
 | Phase | Prompts | State |
 | --- | --- | --- |
 | 1. Engineering foundation | 1–3 | PASS · cold test and failure path verified |
-| 2. Jobs and first MCP read | 4–10 | In progress · first MCP read |
+| 2. Jobs and first MCP read | 4–10 | In progress · overnight sweep data |
 | 3. Agent tools and skill | 11–20 | Pending |
 | 4. Dashboard | 21–27 | Pending |
 | 5. Evaluation and delivery | 28–34 | Pending |
@@ -398,3 +398,59 @@ The judge’s disposable `make test` reached the real SDK call after 19 Django t
 ### 2026-12-24T05:37:42Z · P2 step 7 · Checkpoint
 
 The orchestrator reviewed `git diff --cached`, ran `git diff --cached --check` and updated this handoff. `colima delete as-step7 --force --data` removed the temporary engine. Removed its temporary Compose binary and verified the previous stopped profile via `colima list`. The default host still needs Docker and Compose v2. No unresolved blockers. Next, commit locally and wait for step 8.
+
+### 2026-12-24T05:38:13Z · P2 step 8 · Preflight
+
+The orchestrator reviewed notes, models, services, Compose, Makefile and test harness. `git status -sb` and `git log -1 --oneline` showed clean main at `f6c64ff`. The default `docker compose version` was unavailable. No edits. Next, the orchestrator restores an isolated engine.
+
+### 2026-12-24T05:38:24Z · P2 step 8 · Independent criteria
+
+Before edits, the judge specified exact timelines, a fixed UTC cutoff, same-name isolation, printed ID mapping and two seed runs. The initial estimate of 21 events omitted five RUNNING events before failures. No files changed. Next, the orchestrator and judge reconcile the event list.
+
+### 2026-12-24T05:38:58Z · P2 step 8 · Fixture and environment
+
+The orchestrator specified 26 events including all five intermediate starts and a 24-hour window. Django, infrastructure and judge tasks run in parallel with distinct files through ordinary delegation. A separate mapping protects unrelated jobs. The orchestrator verified Compose v2.40.3 with `shasum -a 256 -c sum`, then ran `colima start as-step8 --activate=false --cpu 2 --memory 3 --disk 12`. Docker 29.5.2 reported an empty image cache. `python3 -B -m unittest discover -s dev -p 'test_watch.py'` passed eight checks. Next, the judge checks both real and fixed anchors.
+
+### 2026-12-24T05:39:03Z · P2 step 8 · Make target
+
+Infrastructure updated `Makefile` to start the backend and its database dependency with the existing bounded wait before executing `seed_sweep`. `make -n build up seed test stop clean`, dry-run assertions and `git diff --check -- Makefile` passed. Seeding remains opt-in. Next, the judge exercises the target.
+
+### 2026-12-24T05:39:27Z · P2 step 8 · Demo guide
+
+The orchestrator updated `README.md` with the reference mapping semantics, refresh behavior, expected timeline and the distinction between recent and current failures. `git diff --check` passed. No blockers. Next, verify the example against the live data.
+
+### 2026-12-24T05:39:49Z · P2 step 8 · Seed command
+
+The Django engineer added `DemoJob` in `backend/jobs/models.py`, migration `0003_demo_job.py` and `management/commands/seed_sweep.py` with package initializers. Each reference owns one job through a one-to-one link. A transaction refreshes only those timelines, preserving job IDs while replacing status IDs. The parent timestamps follow the first and last events. Pinned `uv run --offline` with `manage.py makemigrations jobs --name demo_job --noinput` and `check` passed with the expected offline database warning. Next, the judge checks the migration on PostgreSQL.
+
+### 2026-12-24T05:40:09Z · P2 step 8 · Timeline checks
+
+The backend engineer used pinned `uv run --offline` and mocked ORM calls to check both fixed anchors, all 26 ordered events, eight mappings and parent timestamps. `git diff --check` passed. No edits or blockers. Next, the orchestrator checks rollback separately.
+
+### 2026-12-24T05:40:21Z · P2 step 8 · Rollback probe
+
+The orchestrator ran `make seed` with the port-free base Compose file and a fresh project named `as8-smoke`. T was 2026-12-24T05:40:21.179331Z, references 101–108 mapped to IDs 1–8. In `manage.py shell`, a temporary pre-save handler interrupted the second seed at reference 106. Comparing every mapping, job and event before and after the exception confirmed full rollback. The throwaway project was removed. No code changes. Next, the judge verifies live repeat runs beside unrelated data.
+
+### 2026-12-24T05:40:36Z · P2 step 8 · Fixed-cutoff regressions
+
+The independent judge added `backend/jobs/test_seed.py`. Its reusable fixture builds its own rows for T = 2026-01-02T06:00:00Z without importing the seed data. The second test calls the command at T and T + 48h to check stable job IDs, refreshed times and unrelated rows. `make test` exited 0 with 21 Django tests, no drift and a passing SDK integration on its separate 26-job fixture. No test resources remained. Next, the judge verifies the real-time output.
+
+### 2026-12-24T05:41:04Z · P2 step 8 · Live benchmark
+
+The judge ran `make up` in the disposable as8-judge project and used `psql` to insert an unrelated wing-mesh-17 with ID 101 and two events. Two `make seed` invocations printed T = 2026-12-24T05:40:50.679195Z and 2026-12-24T05:41:04.849096Z. Both mapped references 101 through 108 to actual job IDs 1 through 8 respectively. These are run-specific IDs. Next, the judge compares the PostgreSQL snapshots.
+
+### 2026-12-24T05:41:16Z · P2 step 8 · Snapshot parser failed
+
+The judge’s external Python 3.9 comparison rejected a timestamp with five fractional digits in the PostgreSQL snapshot. No application files changed. Next, the judge repeats the comparison on Python 3.12, matching the container runtime.
+
+### 2026-12-24T05:41:20Z · P2 step 8 · Network and SQL cross-check
+
+The orchestrator ran `docker compose exec -T mcp python -` using a real SDK ClientSession. `list_jobs` returned all eight expected demo states plus the unrelated job. FAILED matched references 102, 104 and 105. The instruction-like name was preserved literally. An ordered `psql` aggregation showed the 26 events, including the two failures for 102 and status IDs 51 then 52 for the tied events of 107. No edits or blockers. Next, the orchestrator records the judge’s independent totals.
+
+### 2026-12-24T05:41:21Z · P2 step 8 · Independent verdict
+
+**PASS for step 8.** The judge reran the external snapshot comparison with Python 3.12. Both live seeds left nine jobs and 28 events total, including the unchanged unrelated ID 101 and both of its original events. The eight demo jobs had 26 events and finished 1 PENDING, 2 RUNNING, 2 COMPLETED and 3 FAILED. In the 24 hours ending at each T there were five failures across four references (101, 102 twice, 103, 104). Only 102 and 104 were still failed among them. Reference 105 failed 30 hours earlier. Reference 107’s tied RUNNING and COMPLETED IDs were 25 and 26, then 51 and 52. No application correction or outstanding blocker. Next, the orchestrator removes the disposable stack.
+
+### 2026-12-24T05:41:51Z · P2 step 8 · Checkpoint
+
+The orchestrator reviewed `git diff --cached` and ran `git diff --cached --check`. Scoped `docker compose down --volumes --rmi local` removed only the temporary judge project. Docker listed no containers or volumes. `colima delete as-step8 --force --data` retired the review engine and the temporary Compose binary was removed. The default host still needs Docker and Compose v2. Reseeding replaces all demo histories, including manual changes to those demo jobs. No blockers. Next, commit locally and wait for step 9.
