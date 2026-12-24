@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 2 closed · Independent review PASS.** Two clean runs verified the jobs API, MCP read and internal morning report.
-Next, the orchestrator awaits Phase 3 instructions. No open decisions or blocked gate checks.
+**Phase 3 · Step 11 PASS.** Operator and development instructions separated. Static review only.
+Next, the orchestrator awaits step 12 for REST reporting. No open decisions or blockers.
 Resume with `git status -sb` and `git log -1 --oneline`.
 
 ## Progress
@@ -12,7 +12,7 @@ Resume with `git status -sb` and `git log -1 --oneline`.
 | --- | --- | --- |
 | 1. Engineering foundation | 1–3 | PASS · cold test and failure path verified |
 | 2. Jobs and first MCP read | 4–10 | PASS · two clean runs and live cursor challenge |
-| 3. Agent tools and skill | 11–20 | Pending |
+| 3. Agent tools and skill | 11–20 | In progress · operator routing reviewed |
 | 4. Dashboard | 21–27 | Pending |
 | 5. Evaluation and delivery | 28–34 | Pending |
 
@@ -597,3 +597,17 @@ The orchestrator set Unix file modes in the external ZIP writer to match Git and
 ### 2026-12-24T05:57:08Z · P2 step 10 · Extracted copy passed
 
 The orchestrator verified readable permissions after a fresh unzip. `make test` exited 0, all 28 Django tests passed in 0.202s, no migration drift, SDK initialized and rejected 15 invalid calls, and all 26 jobs and 30 events matched after reads. Next, the orchestrator records the issue, regenerates the archive from the final documentation commit and asks the judge to rerun the same extraction check independently.
+
+### 2026-12-24 · P3 step 11 · Operator and engineering instructions
+
+- **06:18:11Z** Orchestrator ran `git status -sb` and `git log -3 --oneline`. Clean main at reviewed 2057dab. No newer work. Read the notes, README, routes, report, MCP server and harness. The previous ZIP test log confirms 28 tests and SDK checks passed.
+- **06:18:23Z** Independent judge defined two static routing checks before edits. Next, review operator boundaries with the MCP engineer.
+- **06:18:25Z** Orchestrator found no default Compose plugin or Docker socket via `docker compose version` and `docker info`. Temporary engine needed.
+- **06:18:30Z** Orchestrator ran `python3 -B -m unittest discover -s dev -p 'test_watch.py' -v`. Eight passed offline. No notifications sent.
+- **06:18:42Z** Orchestrator confirmed the original local Codex session file exists outside Git via `find` and `stat`. No transcript copied or reconstructed.
+- **06:18:48Z** MCP engineer inspected the tracked tool surface with `git ls-files` and `grep`. Only current states available. Reused existing ordinary agent tasks after a duplicate role launch was rejected. No sequential fallback.
+- **06:18:49Z** Orchestrator verified temporary Compose 2.40.3 with `shasum` and started `colima start as11 --activate=false --cpu 2 --memory 3 --disk 12`. Docker 29.5.2 ready.
+- **06:19:10Z** Orchestrator scoped AGENTS.md by intent before any project reads. Reports use live MCP only. Keep the future skill independent of the checkout.
+- **06:19:26Z** Baseline `make test` exited 0. No migration drift, 28 Django tests passed, SDK matched REST and rejected 15 invalid calls. Reads preserved 26 jobs and 30 events.
+- **06:19:31Z** Judge **PASS** by diff, role and link inspection. Database implementation follows judge-first development. Overnight reporting skips engineering and discloses missing history. Live behavior evaluation remains for step 19.
+- **06:19:33Z** Orchestrator checked empty `docker ps -a` and `docker volume ls`, removed the disposable engine with `colima delete as11 --force --data` and retired temporary Compose. Next, review and commit AGENTS.md and this checkpoint locally, then await step 12.
