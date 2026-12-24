@@ -1,0 +1,27 @@
+# Local settings and secrets
+.DS_Store
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Python and Django
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+staticfiles/
+
+# Frontend
+node_modules/
+dist/
+
+# Coverage and browser test reports
+.coverage
+.coverage.*
+htmlcov/
+coverage/
+playwright-report/
+test-results/
