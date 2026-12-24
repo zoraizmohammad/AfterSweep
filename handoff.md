@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 4 · Step 22 PASS.** Responsive overview and same-origin Django proxy verified on port 8080. Job list and editing remain pending. No open decisions.
-Next, the orchestrator awaits step 23. Step 19 remains skipped. Step 28 is scheduled for live agent evaluation and step 29 for performance experiments.
+**Phase 4 · Step 23 PASS.** Read-only Jobs dashboard verified on desktop and mobile Chrome. No open decisions or blockers.
+Next, the orchestrator awaits step 24. Editing remains pending. Step 19 remains skipped. Step 28 is scheduled for live agent evaluation and step 29 for performance experiments.
 Resume with `git status -sb` and `git log -1 --oneline`.
 
 ## Progress
@@ -13,7 +13,7 @@ Resume with `git status -sb` and `git log -1 --oneline`.
 | 1. Engineering foundation | 1–3 | PASS · cold test and failure path verified |
 | 2. Jobs and first MCP read | 4–10 | PASS · two clean runs and live cursor challenge |
 | 3. Agent tools and skill | 11–20 | PASS · SDK, skill and client policy verified |
-| 4. Dashboard | 21–27 | In progress · browser foundation verified |
+| 4. Dashboard | 21–27 | In progress · job explorer verified |
 | 5. Evaluation and delivery | 28–34 | Pending |
 
 ## Delivery requirements to carry forward
@@ -782,3 +782,20 @@ The judge’s predeclared expectations and observations use PENDING/RUNNING/COMP
 - **19:47:05Z** Independent judge **PASS** after second restricted-PATH clean-copy `make test` exited 0 with all 44 Django tests, four MCP tests, smoke and 11 SDK sessions passing. No migration drift. Logs under /tmp/as-step22.7o0pmrku/ outside Git.
 - **19:47:16Z** Orchestrator verified reseed through the proxy, removed temporary as22live and Colima as22, confirmed no temporary containers or volumes remained. README.md documents the browser origin, proxy boundary and setup.
 - **19:47:33Z** Active work through staged review was 261 seconds from 19:43:12Z, counting parallel tasks once. Orchestrator verified the staged application and harness against the tested copy. Next, commit locally and await step 23.
+
+### 2026-12-24 · P4 step 23 · Read-only Jobs dashboard
+
+- **20:00:44Z** Orchestrator checked AGENTS.md, checkpoint, REST query contract and clean Git state at bde2715. At 20:00:57Z independent_judge set browser expectations for REST equality, navigation, safety and recovery before implementation.
+- **20:01:12Z** Parallel frontend_product tasks agreed on graphite, warm neutrals, teal actions, explicit status shapes and monospace UTC times and IDs. frontend23 owned frontend/public/index.html and styles.css, explorer23 owned app.js. Orchestrator ran `python3 -B -m unittest discover -s dev -p 'test_watch.py'` with eight passes.
+- **20:01:42Z** Orchestrator used temporary Compose 2.40.3 and `colima start as23 --activate=false` because default Docker was unavailable. Started isolated as23live via `docker compose up --build --wait` with development override.
+- **20:02:10Z** explorer23 used GET /api/jobs/, text nodes, opaque cursor history and an active request guard. No offset, background traversal or mutations. Orchestrator documented status filtering, previous pages and stale recovery in README.md at 20:02:33Z.
+- **20:02:49Z** Judge verified empty states. At 20:03:00Z frontend23 found awkward tablet wrapping and ambiguous Running glyph in Chrome screenshots.
+- **20:03:37Z** frontend23 widened the name column, moved compact layout to 880px and used a triangle for Running. Orchestrator rebuilt frontend, ran `python manage.py seed_sweep` and at 20:04:02Z added 2,048 jobs via isolated psql including tied times and adversarial labels. Reviewed desktop and phone renders with duplicate names and actual IDs.
+- **20:04:19Z** Judge simulated a disappearing last page and saw “No jobs yet” on page 2. Separately, comparing independently signed cursors failed because their signing times can differ.
+- **20:04:27Z** explorer23 scoped the empty message to that page and guided users to Previous. Judge compared the exact returned tokens. Orchestrator rebuilt frontend and repeated regressions.
+- **20:04:47Z** Judge **PASS** via offline Playwright and Chrome 159. Empty, eight and 2,056 jobs matched REST at 320, 390, 768 and 1376px. Verified literal names, keyboard focus, 25/50 rows, next/back, all filters, empty-page recovery, initial and refresh errors, stale data, offline recovery and late Running after Failed with abort disabled. Browser scripts, logs and screenshots remain outside Git under /tmp/as-step23.2sUv4ujO/judge. Other browsers untested.
+- **20:04:55Z** Orchestrator’s temporary inspect.py shadowed Python inspect and blocked restart.py before launch.
+- **20:05:04Z** Renamed temporary helper and reran `uv run --offline --no-project --with playwright python` on restart.py. Recreating Django invalidated page 2’s cursor. Chrome received 400 then 200, restored the same Failed first page and disabled Previous.
+- **20:05:16Z** Orchestrator’s repeat clean-copy `make test` exited 0 with PATH limited to Make, Bash and Docker with Compose. Both runs passed 44 Django and four MCP tests, 11 SDK sessions and frontend proxy smoke with no migration drift. Browser checks remain separate.
+- **20:05:29Z** Orchestrator compared frontend files and README.md with the tested copy using cmp. Removed only the temporary Compose stack, volume and as23 VM after confirming no remaining test containers or volumes.
+- **20:05:37Z** Active work to staged review was 293 seconds from 20:00:44Z, counting parallel tasks once. Next, orchestrator commits locally and awaits step 24.

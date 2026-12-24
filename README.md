@@ -6,8 +6,9 @@ Django records job changes in PostgreSQL. A separate
 Model Context Protocol (MCP) service reads current jobs and the morning report
 and can create one pending job per request through Django's REST API.
 The [shift brief](#install-the-read-only-shift-brief-in-codex) answers the
-question with one report call. The [browser overview](http://127.0.0.1:8080)
-shows current counts across the installation, including older failures.
+question with one report call. The [Jobs dashboard](http://127.0.0.1:8080)
+shows individual jobs by current status. A failed job can be older than the
+reporting window.
 
 Django owns validation, transactions, status ordering and reporting SQL.
 The MCP server maps three named tools to fixed internal HTTP endpoints.
@@ -57,16 +58,21 @@ upstream responses and network checks for all three tools.
 | `make stop` | Stop the services. |
 | `make clean` | Remove the working containers and network while keeping the database volume. |
 
-## Browser overview
+## Jobs dashboard
 
-Run `make up` and open [AfterSweep](http://127.0.0.1:8080). Use **Refresh**
-to fetch a new snapshot. The four counts show the current state of all
-retained jobs at the displayed UTC time. An unavailable report shows an
-error and dashes in place of counts. Job listing and editing are pending.
+Run `make up` and open [AfterSweep](http://127.0.0.1:8080). Jobs appear
+newest first. Use the ID to distinguish duplicate names. Creation and update
+times are in UTC. Select a status with a click or the arrow keys. Changing
+the filter or page size (25 or 50) returns to the first page.
+
+**Refresh** reloads the current page. If it fails, the last successful time
+and rows stay visible with a stale-data warning. Try Refresh again when the
+connection recovers. If Django rejects an expired cursor, the dashboard tries
+the first page once with the current filter. The dashboard is read-only.
 
 Non-root Nginx serves semantic HTML, CSS and a native JavaScript module.
-This single read needs no framework, Node installation or asset build.
-The browser requests `/api/handoff/` on its own origin. Nginx forwards
+The dashboard needs no framework, Node installation or asset build.
+The browser requests `/api/jobs/` on its own origin. Nginx forwards
 `/api/` to Django as `backend:8000` without rewriting the URI or retrying
 requests. This keeps signed cursors and keyed writes intact without a CORS
 exception. There is no browser proxy to MCP.
@@ -77,7 +83,7 @@ client share one image with MCP SDK 1.26.0.
 
 ## Try an overnight sweep
 
-After `make up`, run `make seed` and refresh the overview. Seeding prints a
+After `make up`, run `make seed` and refresh the Jobs page. Seeding prints a
 fresh UTC anchor `T` and each reference’s database ID. Use those IDs in the API.
 The references identify demo records across runs, even when names repeat.
 Reseeding resets the demo histories relative to the new anchor, including
@@ -289,8 +295,9 @@ to return ten matches. A maintained current-state index could speed up sparse
 filters at the cost of extra work and consistency checks on writes.
 
 The handoff summarizes all jobs without sending them all to an agent. Its
-single statement still processes history before the cutoff. The overview
-reads one report per load or refresh. The planned job list will request pages.
+single statement still processes history before the cutoff. The dashboard
+loads a single page at a time. Previous reuses a saved cursor, so the browser
+keeps only the current rows and the starting cursors for visited pages.
 Neither UI performance nor million-job latency has been measured. See [plans and sizes](dev/review.md).
 
 ## Create a job
@@ -364,8 +371,8 @@ See [the handoff](handoff.md) for progress and remaining work, and
 
 ## Remaining work and evidence
 
-- Extend the overview with a paginated job list, creation, status changes,
-  deletion, refresh after mutations and visible API errors.
+- Add job creation, status changes, deletion and refresh after mutations
+  to the dashboard.
 - Evaluate live model behavior, rehearse the clean setup and seeded workflow,
   and verify reviewer access to the repository and original session evidence.
   Transcripts and recordings are kept separately. Links are pending.

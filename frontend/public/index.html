@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Job overview · AfterSweep</title>
+  <title>Jobs · AfterSweep</title>
   <link rel="stylesheet" href="/styles.css">
   <script type="module" src="/app.js"></script>
 </head>
@@ -11,9 +11,12 @@
   <header>
     <div class="container masthead">
       <div class="brand">
-        <svg width="38" height="32" viewBox="0 0 38 32" fill="none" aria-hidden="true">
-          <path d="M2 28C15 28 13 5 29 4H36" stroke="#fff" stroke-width="4"/>
-          <path d="M13 28C22 26 21 12 35 12M24 28Q28 20 34 20" stroke="#69ccff" stroke-width="4"/>
+        <svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
+            <path d="M2 25C13 25 10 5 22 5h4"/>
+            <path d="M11 26C19 26 17 12 27 12h4"/>
+            <path d="M21 27C27 27 25 19 33 19"/>
+          </g>
         </svg>
         AfterSweep
       </div>
@@ -27,64 +30,75 @@
     </div>
   </header>
   <main class="container">
-    <div class="intro">
-      <div>
-        <h1>Job overview</h1>
-        <p>Current status of all jobs retained on this installation.</p>
-      </div>
-      <svg class="flow" viewBox="0 0 430 150" fill="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="fade">
-            <stop stop-color="#3984da" stop-opacity="0"/>
-            <stop offset=".4" stop-color="#3984da"/>
-            <stop offset="1" stop-color="#3984da" stop-opacity="0"/>
-          </linearGradient>
-        </defs>
-        <g stroke="url(#fade)">
-          <path d="M0 36C85 36 98 9 161 9S310 36 430 36"/>
-          <path d="M0 48C90 48 99 17 161 17S310 47 430 47"/>
-          <path d="M0 60C103 60 101 25 161 25S310 58 430 58"/>
-          <path d="M0 72C115 72 98 33 161 33S310 69 430 69"/>
-          <path d="M0 84C116 84 94 106 165 94S320 90 430 90"/>
-          <path d="M0 96C95 96 104 115 165 105S320 101 430 101"/>
-          <path d="M0 108C90 108 110 124 165 116S320 112 430 112"/>
-          <path d="M0 120C78 120 112 132 165 127S320 123 430 123"/>
-        </g>
-        <path d="M320 79C220 54 156 17 118 67C96 97 184 72 226 74Z"
-              fill="#d6e9ff" stroke="#2767be" stroke-width="1.6"/>
-      </svg>
+    <div class="heading">
+      <h1>Jobs</h1>
+      <span id="last-refresh"></span>
+      <button type="button" id="refresh">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 10a8 8 0 1 0-1.6 7M20 4v6h-6"/>
+        </svg>
+        Refresh
+      </button>
     </div>
-    <section aria-labelledby="counts-heading">
-      <div class="toolbar">
-        <h2 id="counts-heading">Jobs by status</h2>
-        <p id="feedback" role="status">Loading job counts…</p>
-        <button type="button" id="refresh" disabled>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M20 11a8 8 0 1 0-1 5M20 5v6h-6"/>
-          </svg>
-          Refresh
-        </button>
+    <div class="toolbar">
+      <div role="radiogroup" aria-label="Filter by status" class="filters">
+        <label><input type="radio" name="status" value="" checked><span>All</span></label>
+        <label><input type="radio" name="status" value="PENDING"><span>Pending</span></label>
+        <label><input type="radio" name="status" value="RUNNING"><span>Running</span></label>
+        <label><input type="radio" name="status" value="COMPLETED"><span>Completed</span></label>
+        <label><input type="radio" name="status" value="FAILED"><span>Failed</span></label>
       </div>
-      <dl>
-        <div>
-          <dt><span class="pending"></span>Pending</dt>
-          <dd id="PENDING">—</dd>
-        </div>
-        <div>
-          <dt><span class="running"></span>Running</dt>
-          <dd id="RUNNING">—</dd>
-        </div>
-        <div>
-          <dt><span class="completed"></span>Completed</dt>
-          <dd id="COMPLETED">—</dd>
-        </div>
-        <div>
-          <dt><span class="failed"></span>Failed</dt>
-          <dd id="FAILED">—</dd>
-        </div>
-      </dl>
-    </section>
-    <noscript>Enable JavaScript to load job counts.</noscript>
+      <span class="ordering">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 4v16m-4-4 4 4 4-4M12 6h10m-10 5h7m-7 5h4"/>
+        </svg>
+        Newest first
+      </span>
+    </div>
+    <p id="feedback" role="status" hidden></p>
+    <div class="panel">
+      <table id="jobs" tabindex="-1" aria-label="Jobs by creation time, newest first" hidden>
+        <thead>
+          <tr>
+            <th scope="col">Job name</th>
+            <th scope="col">Job ID</th>
+            <th scope="col">Status</th>
+            <th scope="col" aria-sort="descending">Created <span>UTC</span></th>
+            <th scope="col">Last updated <span>UTC</span></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="empty" role="status">Loading jobs…</p>
+      <noscript>Enable JavaScript to load jobs.</noscript>
+      <nav aria-label="Job pages">
+        <label>Rows per page
+          <select id="page-size">
+            <option>25</option>
+            <option>50</option>
+          </select>
+        </label>
+        <span id="page-info" aria-live="polite"></span>
+        <button id="previous" type="button" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+          Previous
+        </button>
+        <button id="next" type="button" disabled>
+          Next
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+      </nav>
+    </div>
   </main>
+
+  <template id="job-row">
+    <tr>
+      <td><bdi class="name"></bdi></td>
+      <td><span class="id"></span></td>
+      <td><span class="status"></span></td>
+      <td><span class="mobile-label" aria-hidden="true">Created UTC</span><time class="created"></time></td>
+      <td><span class="mobile-label" aria-hidden="true">Updated UTC</span><time class="updated"></time></td>
+    </tr>
+  </template>
 </body>
 </html>
