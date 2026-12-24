@@ -1,10 +1,11 @@
 import json
 import re
 
-from django.core.exceptions import RequestDataTooBig, ValidationError
+from django.core.exceptions import RequestDataTooBig, TooManyFieldsSent, ValidationError
 from django.http import HttpResponse, JsonResponse
 
 from .models import Job
+from .queries import job_data, list_jobs
 from .services import append_status, create_job, delete_job
 
 
@@ -25,14 +26,16 @@ def _json_field(request, field):
     return data[field]
 
 
-def _job_data(job):
-    return {
-        "id": job.id,
-        "name": job.name,
-        "created_at": job.created_at.isoformat(),
-        "updated_at": job.updated_at.isoformat(),
-        "current_status": job.current_status,
-    }
+def _list_parameters(query):
+    for key, values in query.lists():
+        if key not in {"limit", "cursor", "status"} or len(values) != 1:
+            raise ValidationError("Unknown or repeated query parameter.")
+    params = query.dict()
+    if "limit" in params:
+        if not re.fullmatch(r"[1-9][0-9]?", params["limit"]):
+            raise ValidationError("Limit must be an integer from 1 to 50.")
+        params["limit"] = int(params["limit"])
+    return params
 
 
 def _method_not_allowed(allowed):
@@ -42,15 +45,19 @@ def _method_not_allowed(allowed):
 
 
 def jobs(request):
-    if request.method != "POST":
-        return _method_not_allowed("POST")
-    if request.content_type != "application/json":
-        return JsonResponse({"error": "Expected application/json."}, status=415)
     try:
+        if request.method == "GET":
+            return JsonResponse(list_jobs(**_list_parameters(request.GET)))
+        if request.method != "POST":
+            return _method_not_allowed("GET, POST")
+        if request.content_type != "application/json":
+            return JsonResponse({"error": "Expected application/json."}, status=415)
         job = create_job(_json_field(request, "name"))
+    except TooManyFieldsSent:
+        return JsonResponse({"error": "Too many query parameters."}, status=400)
     except ValidationError as exc:
         return JsonResponse({"error": exc.messages[0]}, status=400)
-    return JsonResponse(_job_data(job), status=201)
+    return JsonResponse(job_data(job), status=201)
 
 
 def job_detail(request, job_id):
@@ -71,4 +78,4 @@ def job_detail(request, job_id):
         return JsonResponse({"error": "Job not found."}, status=404)
     except ValidationError as exc:
         return JsonResponse({"error": exc.messages[0]}, status=400)
-    return JsonResponse(_job_data(job))
+    return JsonResponse(job_data(job))

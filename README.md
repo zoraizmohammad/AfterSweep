@@ -35,8 +35,57 @@ seed data, model or key is required.
 
 After startup, open [Django health](http://127.0.0.1:8000/health/) to check
 PostgreSQL. The MCP endpoint is `http://127.0.0.1:8001/mcp`. The server and
-client share one image with MCP SDK 1.26.0. Job listing, MCP tools, the skill,
+client share one image with MCP SDK 1.26.0. MCP tools, the skill,
 sample data and the dashboard are still pending.
+
+## List jobs
+
+With the services running, try `GET /api/jobs/` or request only jobs that are
+currently failing.
+
+```sh
+curl 'http://127.0.0.1:8000/api/jobs/?status=FAILED&limit=25'
+```
+
+Each page contains `results` and `next_cursor`. Each job has an ID, name,
+creation and update timestamps, and `current_status`. Newer jobs come first,
+with larger IDs first when creation times tie. The default page size is 25.
+Use `limit` from 1 to 50.
+
+Pass the returned token unchanged as the `cursor` query parameter until
+`next_cursor` is null. The cursor carries the original status filter. Omit
+`status` on subsequent pages or repeat the same value. A conflicting filter,
+invalid cursor or invalid limit returns HTTP 400. Start again without a cursor
+to change filters or refresh the list.
+
+The local server generates a signing key at startup. Restarting it invalidates
+old cursors. Multiple workers would need the same stable `DJANGO_SECRET_KEY`.
+Pages reflect live data, so a job that changes status between requests can enter
+or leave the filtered set.
+
+### Database work per page
+
+The list query seeks past the last returned `(created_at, id)` pair using a
+descending index. It reads up to one extra match to decide whether to return a
+cursor. It skips a global count. The latest-status lookup uses the same
+timestamp and ID ordering as PATCH and reads one status per lookup.
+
+On a disposable PostgreSQL fixture with 10,000 jobs and 20,000 events, Django
+recorded one SQL statement for each request below. PostgreSQL's
+`EXPLAIN ANALYZE` showed how much work happened inside each statement.
+
+| Request | Jobs returned | Latest-status index lookups |
+| --- | ---: | ---: |
+| First page, limit 1 | 1 | 2 |
+| First page, limit 50 | 50 | 51 |
+| After 9,000 jobs, limit 50 | 50 | 51 |
+| Only 10 jobs currently FAILED, limit 50 | 10 | 10,010 |
+
+The rare filter checked all 10,000 jobs and looked up the 10 matching statuses
+again for output. Sparse filters can therefore be expensive even on short pages.
+An indexed current-status column could help if that workload dominates, but
+each status write would need to keep it consistent with history. These checks
+didn't measure latency under load or performance at millions of jobs.
 
 ## Create a job
 

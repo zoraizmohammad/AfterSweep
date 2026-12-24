@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 2 · Step 5 PASS.** REST history updates and deletion verified. No open decisions.
-Next, the orchestrator awaits step 6. The temporary Docker engine is gone.
+**Phase 2 · Step 6 PASS.** GET pagination and current-status filtering are verified.
+Next, the orchestrator awaits step 7. No open decisions. The temporary engine is gone.
 Resume with `git status -sb` and `git log -1 --oneline`.
 
 ## Progress
@@ -11,7 +11,7 @@ Resume with `git status -sb` and `git log -1 --oneline`.
 | Phase | Prompts | State |
 | --- | --- | --- |
 | 1. Engineering foundation | 1–3 | PASS · cold test and failure path verified |
-| 2. Jobs and first MCP read | 4–10 | In progress · REST mutations |
+| 2. Jobs and first MCP read | 4–10 | In progress · job pagination |
 | 3. Agent tools and skill | 11–20 | Pending |
 | 4. Dashboard | 21–27 | Pending |
 | 5. Evaluation and delivery | 28–34 | Pending |
@@ -286,3 +286,55 @@ The orchestrator reran the probe with `pg_stat_clear_snapshot()` and inspected t
 ### 2026-12-24T05:21:46Z · P2 step 5 · Checkpoint
 
 The orchestrator reviewed `git diff --cached` and reran `make test`. All 12 tests passed at 05:21:42Z, including creation regressions. No migrations missing. MCP still has zero tools. `docker ps -a` and `docker volume ls` were empty. Removed only the temporary engine with `colima delete as-step5 --force --data` and its temporary Compose binary. The default host still needs Docker and Compose v2. Updated this handoff. No unresolved blockers. Next, commit locally and wait for step 6.
+
+### 2026-12-24T05:22:46Z · P2 step 6 · Baseline
+
+The orchestrator reviewed the notes, shared current-status query, API, settings and `dev/test.sh`. `git status -sb` and `git log -1 --oneline` showed clean main at `a6022fa`. `docker compose version` was unavailable by default. No edits. Next, the orchestrator restores the isolated engine.
+
+### 2026-12-24T05:22:53Z · P2 step 6 · Acceptance criteria
+
+The judge specified ordering, complete traversal of tied records, duplicate names, cursor and limit errors, recovery from failures, inherited filtering and SQL capture before coding. The orchestrator delegated production and tests in parallel using ordinary tasks. The judge owns the change from GET to PUT for the old unsupported-method check because GET is now valid. No blockers. Next, the backend engineer implements the shared query.
+
+### 2026-12-24T05:23:36Z · P2 step 6 · Runtime restored
+
+The orchestrator verified Compose v2.40.3 with `shasum -a 256 -c sum` and used `colima start as-step6 --activate=false --cpu 2 --memory 3 --disk 12`. `docker version` reported 29.5.2. `python3 -B -m unittest discover -s dev -p 'test_watch.py'` passed all eight tests. No repository changes or blockers. Next, the judge runs the integrated tests.
+
+### 2026-12-24T05:23:49Z · P2 step 6 · API contract
+
+The orchestrator updated `README.md`. A signed cursor carries the filter so callers can follow a filtered list without resending it. The default local key changes on restart. `git diff --check` passed. Next, the orchestrator inspects PostgreSQL plans to distinguish statement count from database work.
+
+### 2026-12-24T05:24:30Z · P2 step 6 · Reusable list query
+
+The Django engineer added `backend/jobs/queries.py`, `migrations/0002_job_creation_order.py` and updated `models.py`, `views.py` and `backend/aftersweep/settings.py`. A PostgreSQL tuple comparison uses the same key as the descending creation index. The shared latest-status query runs before slicing. One extra row detects continuation. Pinned Django `check` passed and offline migration generation warned about the missing local DB socket. Next, the judge checks the migration on PostgreSQL.
+
+### 2026-12-24T05:24:38Z · P2 step 6 · Plan inspection started
+
+The orchestrator started `docker compose -p as6-plan -f docker-compose.yml up --build --wait --wait-timeout 90 backend` in isolation. The plan is to compare SQL from small, full, deep and sparsely filtered HTTP pages on a disposable fixture. No repository changes or blockers. Next, the orchestrator measures the executed plans.
+
+### 2026-12-24T05:24:43Z · P2 step 6 · Judge fixture
+
+The judge added `backend/jobs/test_pagination.py` and replaced the obsolete GET rejection in `backend/jobs/tests.py` with PUT. The static fixture splits four-way creation ties across three-row pages and uses duplicate names. A separate test inserts a newer job between requests. The judge launched `make test` with SQL-count assertions. No blocker. Next, the judge reviews results.
+
+### 2026-12-24T05:24:58Z · P2 step 6 · SQL evidence
+
+The orchestrator used `docker compose exec -T db psql` with `generate_series` and `ANALYZE` to make 10,000 jobs and 20,000 events in a disposable database. In `manage.py shell`, Django query capture and `EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)` showed one statement per GET. Unfiltered limits 1 and 50 performed 2 and 51 status index lookups. After traversing 9,000 jobs the next page used the tuple index condition and 51 status lookups. Ten current failures required 10,000 status probes plus 10 output probes. The stack was removed. Next, the orchestrator documents these results without extrapolating latency.
+
+### 2026-12-24T05:25:00Z · P2 step 6 · Excessive parameter failure
+
+The Django engineer’s pinned client probe sent more than 1,000 fields. Django returned its default HTML 400 before normal query validation. No writes. Next, the Django engineer fixes the JSON error path and the judge adds a regression.
+
+### 2026-12-24T05:25:10Z · P2 step 6 · Initial suite
+
+The judge’s `make test` exited 0 with 19 PostgreSQL tests. HTTP pages of 1, 50, filtered 50 and continuation 50 each issued one statement with LIMIT 2 or 51, no OFFSET and no COUNT. Index inspection, health, MCP and teardown passed. No edits. Next, the judge reruns with the excessive-parameter case.
+
+### 2026-12-24T05:25:15Z · P2 step 6 · JSON correction
+
+The Django engineer caught `TooManyFieldsSent` in `backend/jobs/views.py`. The same pinned client request with 1,001 fields returned HTTP 400 with a JSON error. The judge added the case and zero-query validation assertions to `backend/jobs/test_pagination.py`. The orchestrator documented the measured plan costs in `README.md`. Next, the judge verifies the correction through Compose.
+
+### 2026-12-24T05:25:50Z · P2 step 6 · Independent verdict
+
+**PASS for step 6.** The judge reran `make test` against the staged backend. Exit 0, 19 PostgreSQL tests passed in 0.139s of Django test time. All 12 fixture IDs appeared exactly once in order. A newer insert did not shift the next page. Empty results, earlier failures followed by completion, invalid limits, cursor tampering and filter consistency passed. Invalid requests issued zero SQL. All four measured page shapes used one statement. No model drift, health or MCP regression, or leftover test resources. Next, the orchestrator closes the checkpoint.
+
+### 2026-12-24T05:26:00Z · P2 step 6 · Checkpoint
+
+The orchestrator inspected `git diff --cached` and ran `git diff --cached --check`. `colima delete as-step6 --force --data` and removal of the temporary Compose binary restored the previous environment. The host still needs Docker and Compose v2. Sparse status filters remain expensive and no million-row latency measurements were taken. Local cursors require a fresh first page after a restart. No blockers. Next, commit locally and wait for step 7.

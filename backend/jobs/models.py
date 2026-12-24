@@ -22,6 +22,7 @@ class Job(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
+        indexes = [models.Index(fields=["-created_at", "-id"], name="job_created_id_desc")]
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(name__regex=r"\S"), name="job_name_nonblank"

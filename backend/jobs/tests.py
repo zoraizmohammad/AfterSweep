@@ -55,7 +55,7 @@ class JobCreationTests(TransactionTestCase):
                 self.assertTrue(response.json()["error"])
         wrong_type = self.client.post(self.url, '{"name":"a"}', content_type="text/plain")
         self.assertEqual(wrong_type.status_code, 415)
-        self.assertEqual(self.client.get(self.url).status_code, 405)
+        self.assertEqual(self.client.put(self.url).status_code, 405)
         self.assertFalse(Job.objects.exists())
         self.assertFalse(JobStatus.objects.exists())
 

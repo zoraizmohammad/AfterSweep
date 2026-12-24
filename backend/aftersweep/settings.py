@@ -1,7 +1,7 @@
 import os
 import secrets
 
-# The local API has no signed state to preserve across restarts.
+# Without a stable key, local pagination cursors expire on process restart.
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or secrets.token_urlsafe(50)
 ALLOWED_HOSTS = ["backend", "localhost", "127.0.0.1"]
 ROOT_URLCONF = "aftersweep.urls"
