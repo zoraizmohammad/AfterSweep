@@ -2,9 +2,9 @@
 
 > Which jobs from my overnight simulation sweep still need attention?
 
-**Phase 2 review.** Django records job changes in PostgreSQL. A separate
+Django records job changes in PostgreSQL. A separate
 Model Context Protocol (MCP) service reads current jobs through Django's REST
-API. The morning report runs inside Django. In the demo, five recent failures
+API. Django serves the morning report over REST. In the demo, five recent failures
 affect four jobs and only two of those jobs are still failed.
 
 ## Review environment
@@ -100,14 +100,36 @@ events affected four jobs.
 is running again. Job 105 also shows up in a current FAILED filter because
 that filter has no time window. These counts apply only to the demo IDs.
 
-The internal Django query `jobs.handoff.morning_handoff(end=T)` accepts an
-aware datetime and defaults to the current UTC time. One PostgreSQL statement
-counts all jobs with a status before T and separately counts the affected
-jobs by their latest status before T. Higher status IDs break timestamp ties.
-The report shows up to five affected jobs still failed, newest status first,
-then highest job ID. `truncated` indicates more qualifying examples. The cap
-limits output only. Computing exact totals still requires processing history
-across the database.
+## Read the morning report
+
+With the services running, request `GET /api/handoff/` without parameters.
+
+```sh
+curl -i http://127.0.0.1:8000/api/handoff/
+```
+
+The report covers **all retained jobs on this installation**. It has no
+user, project or sweep filter. Unrelated jobs contribute, and deleting a
+job removes its history from future reports. Each request uses the server's
+current UTC time as `end`. The rolling 24-hour window includes `start` and
+excludes `end`.
+
+| Field | Meaning |
+| --- | --- |
+| `current` | Job counts by latest status strictly before `end`. Higher status IDs break timestamp ties. |
+| `failure_events` | Every FAILED event in the window, including repeats. |
+| `affected_jobs` | Distinct jobs with at least one such event. |
+| `affected_now` | Those jobs grouped by their latest status before `end`, including recoveries. |
+| `open_examples` | Up to five affected jobs still failed, with `id`, `name` and `status_timestamp`. Newest status first, then highest job ID. |
+| `truncated` | True when more affected jobs remain failed than are shown. |
+
+Both status maps include all four states even when counts are zero.
+One PostgreSQL statement computes exact totals and examples from the same
+snapshot. Limiting examples still requires processing history for the totals.
+An empty database returns HTTP 200 with zero counts and no examples.
+Query parameters (including clock overrides) return 400, unsupported methods
+return 405 with `Allow: GET`, and database failures return 503. Error bodies
+use the JSON `error` field. HEAD responses have no body.
 
 ## Read jobs through MCP
 

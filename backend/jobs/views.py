@@ -2,8 +2,10 @@ import json
 import re
 
 from django.core.exceptions import RequestDataTooBig, TooManyFieldsSent, ValidationError
+from django.db import DatabaseError
 from django.http import HttpResponse, JsonResponse
 
+from .handoff import morning_handoff
 from .models import Job
 from .queries import job_data, list_jobs
 from .services import append_status, create_job, delete_job
@@ -42,6 +44,17 @@ def _method_not_allowed(allowed):
     return JsonResponse(
         {"error": "Method not allowed."}, status=405, headers={"Allow": allowed}
     )
+
+
+def handoff(request):
+    if request.method != "GET":
+        return _method_not_allowed("GET")
+    if request.META.get("QUERY_STRING"):
+        return JsonResponse({"error": "No query parameters are supported."}, status=400)
+    try:
+        return JsonResponse(morning_handoff())
+    except DatabaseError:
+        return JsonResponse({"error": "Handoff unavailable."}, status=503)
 
 
 def jobs(request):

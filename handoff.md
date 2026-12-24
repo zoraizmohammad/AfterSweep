@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 3 · Step 11 PASS.** Operator and development instructions separated. Static review only.
-Next, the orchestrator awaits step 12 for REST reporting. No open decisions or blockers.
+**Phase 3 · Step 12 PASS.** GET `/api/handoff/` reports across all retained jobs.
+Next, the orchestrator awaits step 13 for MCP reporting. No open decisions or blockers.
 Resume with `git status -sb` and `git log -1 --oneline`.
 
 ## Progress
@@ -12,7 +12,7 @@ Resume with `git status -sb` and `git log -1 --oneline`.
 | --- | --- | --- |
 | 1. Engineering foundation | 1–3 | PASS · cold test and failure path verified |
 | 2. Jobs and first MCP read | 4–10 | PASS · two clean runs and live cursor challenge |
-| 3. Agent tools and skill | 11–20 | In progress · operator routing reviewed |
+| 3. Agent tools and skill | 11–20 | In progress · REST report verified |
 | 4. Dashboard | 21–27 | Pending |
 | 5. Evaluation and delivery | 28–34 | Pending |
 
@@ -611,3 +611,15 @@ The orchestrator verified readable permissions after a fresh unzip. `make test` 
 - **06:19:26Z** Baseline `make test` exited 0. No migration drift, 28 Django tests passed, SDK matched REST and rejected 15 invalid calls. Reads preserved 26 jobs and 30 events.
 - **06:19:31Z** Judge **PASS** by diff, role and link inspection. Database implementation follows judge-first development. Overnight reporting skips engineering and discloses missing history. Live behavior evaluation remains for step 19.
 - **06:19:33Z** Orchestrator checked empty `docker ps -a` and `docker volume ls`, removed the disposable engine with `colima delete as11 --force --data` and retired temporary Compose. Next, review and commit AGENTS.md and this checkpoint locally, then await step 12.
+
+### 2026-12-24 · P3 step 12 · Read-only REST report
+
+- **06:21:57Z** Orchestrator read project guidance, routes, views, report and fixed fixtures. `git status -sb` and `git log -3 --oneline` showed clean main at 061d38d.
+- **06:22:10Z** Default `docker compose version` and `docker info` failed. Orchestrator prepared a temporary runtime. Eight offline watcher tests passed via `python3 -B -m unittest discover -s dev -p 'test_watch.py'`.
+- **06:22:34Z** Orchestrator verified Compose 2.40.3 with `shasum` and started `colima start as12 --activate=false` with Docker 29.5.2.
+- **06:23:05Z** Judge predeclared one query per success, unchanged rows, empty and eight-job results, global inclusion and deletion, and JSON errors. Ordinary delegated tasks ran in parallel for Django implementation and independent tests.
+- **06:23:46Z** Django engineer added the route in backend/aftersweep/urls.py and a direct morning_handoff() call in backend/jobs/views.py. Raw query rejection avoids parsing oversized parameter lists. Offline pinned `uv run` Django checks passed including invalid requests and unavailable database probes. Orchestrator documented installation-wide scope and errors in README.md.
+- **06:23:52Z** Judge added five independent fixed-clock tests in backend/jobs/test_handoff_api.py. Existing query and temporal tests unchanged.
+- **06:24:00Z** Orchestrator used `docker compose -p as12-check -f docker-compose.yml` and HTTP requests inside the backend. Empty GET returned 200, `manage.py seed_sweep` produced five failures across four jobs with open IDs 4 and 2. After `stop db` GET returned JSON 503. Restarting the database restored the report. Scoped `down --volumes --rmi local` removed only this disposable project.
+- **06:24:22Z** Judge **PASS**. `make test` exited 0 with 33 Django tests, no migration drift and SDK parity. One SQL statement per successful report, unchanged snapshots and literal names. An unrelated same-name failure changed events/affected/still failed from 5/4/2 to 6/5/3. DELETE restored the exact baseline. Seven invalid queries and six unsupported methods issued no SQL. Injected outage returned 503. Log in /tmp/aftersweep-judge12.8daeQxHV/step12.log.
+- **06:24:38Z** Orchestrator verified empty container and volume lists, removed the temporary engine with `colima delete as12 --force --data` and retired temporary Compose. Exact totals still process pre-cutoff history. Next, inspect staged changes, commit locally and await step 13.
