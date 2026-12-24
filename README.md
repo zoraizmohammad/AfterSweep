@@ -10,9 +10,33 @@ record status changes and delete jobs. A Model Context Protocol (MCP) server
 will limit how much data an agent receives at once and guard against accidental
 changes. A skill will guide the agent through the overnight review.
 
-## Project status
+## Review environment
 
-Only the development workflow is in place. There is no application to run yet.
+From a clean checkout with Make, Bash, Docker and Docker Compose v2, run
+
+```sh
+make test
+```
+
+This builds the images, starts an isolated PostgreSQL database, applies Django
+migrations and runs a containerized Python client. It checks database access
+through Django, initializes a Streamable HTTP MCP session and verifies that
+the tool list is empty. Tests publish no host ports and remove their own
+containers, network and database on exit. No host language runtime, `.env`,
+seed data, model or key is required.
+
+| Working environment | Effect |
+| --- | --- |
+| `make build` | Build the Django and MCP images. |
+| `make up` | Start the local services and wait for readiness. |
+| `make stop` | Stop the services. |
+| `make clean` | Remove the working containers and network while keeping the database volume. |
+
+After startup, open [Django health](http://127.0.0.1:8000/health/) to check
+PostgreSQL. The MCP endpoint is `http://127.0.0.1:8001/mcp`. The server and
+client share one image with MCP SDK 1.26.0. This checkpoint covers connectivity.
+Jobs, tools, the skill, sample data and the dashboard are still pending.
+
 See [the handoff](handoff.md) for progress and remaining work, and
 [the contributor guide](AGENTS.md) for roles, checks and Git conventions.
 

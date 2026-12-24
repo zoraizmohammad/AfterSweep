@@ -2,15 +2,15 @@
 
 ## Current checkpoint
 
-Phase 1 · Step 2 implemented. Eight watcher tests pass. No open questions or blockers.
-Next, the orchestrator awaits the user's step 3 request. No watcher is running.
-Resume with `git status -sb` and `git log -1 --oneline`. Phase review follows step 3.
+**Phase 1 PASS · Step 3 complete.** Cold and repeat `make test` passed. No open decisions.
+Next, the orchestrator awaits prompt 4. Resume with `git status -sb` and `git log -1 --oneline`.
+Tests need a running Docker engine and Compose v2. The temporary review engine is gone.
 
 ## Progress
 
 | Phase | Prompts | State |
 | --- | --- | --- |
-| 1. Engineering foundation | 1–3 | In progress · workflow only |
+| 1. Engineering foundation | 1–3 | PASS · cold test and failure path verified |
 | 2. Jobs and first MCP read | 4–10 | Pending |
 | 3. Agent tools and skill | 11–20 | Pending |
 | 4. Dashboard | 21–27 | Pending |
@@ -94,3 +94,95 @@ The judge changed `dev/test_watch.py` to require the absolute path and reran `py
 ### 2026-12-24T05:03:51Z · P1 step 2 · Integration
 
 The orchestrator ran `python3 -m unittest discover -s dev -p 'test_watch.py'` (eight passed), `git diff --cached` and `git diff --cached --check`. Reviewed `AGENTS.md`, `README.md`, `handoff.md`, `dev/watch.py` and `dev/test_watch.py`. No product or build dependencies changed. Use one watcher per checkout. Failure falls back to terminal without retry. No open decisions or blockers. Next, the orchestrator commits locally and waits for step 3.
+
+### 2026-12-24T05:04:23Z · P1 step 3 · Host preflight failed
+
+The orchestrator read the notes with `cat AGENTS.md handoff.md README.md` and the original three pages via PDFKit. `git status -sb` and `git log -2 --oneline` confirmed clean main at `7e8ea8d`. `docker version` could not reach the default socket and `docker compose version` failed because the plugin was missing. No files changed. Next, the orchestrator checks for an isolated runtime without touching existing data.
+
+### 2026-12-24T05:04:30Z · P1 step 3 · Phase gate defined
+
+The independent judge reviewed the notes and Git status before edits. Required evidence includes a cold run, PostgreSQL and SDK handshake, deliberate assertion failure in a copy, clean rerun and cleanup after each. The fresh challenge sets an inherited Compose project name to test isolation. No files changed. While Docker setup was pending, the orchestrator delegated infrastructure, Django and MCP work in parallel using ordinary tasks. The judge released a worker slot after defining checks and resumes for execution.
+
+### 2026-12-24T05:05:38Z · P1 step 3 · Django health
+
+The backend engineer added `backend/manage.py` and `backend/aftersweep/{__init__,settings,urls,views}.py`. A live SQL query distinguishes database failure from a running web process. `uv run --no-project --isolated --python 3.12` with Django and psycopg ran `manage.py check` and mocked client assertions successfully. An offline missing-socket probe returned 503 as expected. No backend blockers. Next, the judge verifies the healthy case in Compose.
+
+### 2026-12-24T05:05:41Z · P1 step 3 · Isolated runtime recovered
+
+The orchestrator ran `docker context ls` and `colima list`. Left the existing stopped profile alone. Downloaded Compose v2.40.3 and its release checksum with `curl` to a temporary Docker config and verified it with `shasum -a 256 -c sum`. Ran `colima start aftersweep-review --activate=false --cpu 2 --memory 3 --disk 12`. With the isolated socket, `docker version` showed engine 29.5.2 and `docker image ls` was empty. No repository dependencies added. No separate Buildx plugin present. Next, the judge will exercise the bare Compose path.
+
+### P1 step 3 · Backend inspection failed between 05:05:38Z and 05:05:48Z on 2026-12-24
+
+The backend engineer reported that a zsh loop shadowed PATH after the connection probe. The failed inspection time was not recorded separately. No file changes. The backend engineer will retry with another variable.
+
+### 2026-12-24T05:05:48Z · P1 step 3 · Backend inspection recovery
+
+The backend engineer switched to `for filename in manage.py aftersweep/*.py; do cat "$filename"; done` and `git status -sb` to confirm the expected files. No edits required. Next, the orchestrator integrates the backend.
+
+### 2026-12-24T05:05:56Z · P1 step 3 · MCP probe failed
+
+The MCP engineer used `uv run --no-project --with mcp==1.26.0 --python 3.12 python -B -` to inspect the SDK for `mcp_service/{server,client}.py`. A temporary DNS shim rejected byte-valued hostnames before any HTTP request. No product changes needed. Next, the MCP engineer will route the probe to loopback.
+
+### 2026-12-24T05:06:11Z · P1 step 3 · Loopback session verified
+
+The MCP engineer reran the SDK probe using an in-memory loopback connection override. All three allowed hosts negotiated protocol 2025-11-25 with no tools, and the client rejected the wrong database fixture. DELETE returned 200 but the SDK logged a stream closure exception. Next, the MCP engineer investigates teardown before the Docker run.
+
+### 2026-12-24T05:06:32Z · P1 step 3 · Pinned MCP correction
+
+The MCP engineer ran `uv run --no-project --with-requirements mcp_service/requirements.txt --python 3.12 python -B -` with the loopback fixture. The full pins resolved the teardown error. `mcp_service/server.py` and `client.py` share the SDK and require a real session. No blockers. Next, the engineer checks that unexpected tools fail.
+
+### 2026-12-24T05:06:41Z · P1 step 3 · Build and test harness
+
+Infrastructure wrote `Makefile`, `docker-compose{,.dev}.yml`, `dev/test.sh` and `Dockerfile` plus `requirements.txt` in each service directory. `uv pip compile` pinned Linux dependencies, the backend alone runs migrations and only the working override publishes loopback ports. `bash -n dev/test.sh`, `make -n build up test stop clean` and lock comparisons for amd64 and arm64 passed. No static blockers. Next, the judge runs the cold test.
+
+### 2026-12-24T05:06:42Z · P1 step 3 · Regressions
+
+The judge ran `python3 -B -m unittest discover -s dev -p 'test_watch.py' -v` and Python 3.12 assertions. Eight watcher tests, five roles, five local links, 29 ignore probes and prior history passed. No changes or blockers. Next, the judge tests Compose project isolation under an inherited project name.
+
+### 2026-12-24T05:06:51Z · P1 step 3 · MCP negative checks
+
+The MCP engineer set warning-level logging in `mcp_service/server.py` to avoid session IDs in routine logs. The same pinned loopback probe accepted all three expected hosts and rejected the wrong database or an unexpected tool. No blockers. Next, the judge checks live initialization.
+
+### 2026-12-24T05:06:53Z · P1 step 3 · Compose review
+
+The orchestrator updated `README.md` with the five targets and service URLs. `docker compose config --quiet` on both configurations, `bash -n dev/test.sh` and `make -n build up test stop clean` succeeded. `docker compose -p example -f docker-compose.yml config --format json` showed no published ports and a project-specific volume. Next, the judge verifies actual cleanup.
+
+### 2026-12-24T05:06:57Z · P1 step 3 · Harness simulation
+
+Infrastructure used an inline `python3 -B` Bash harness with a fake Docker command for success, startup failure, client failure, simultaneous errors and cleanup failure. The original expectations passed, including a nonzero result on cleanup-only failure. No file changes. Next, the orchestrator reviews those expectations against the exit-status requirement.
+
+### 2026-12-24T05:07:36Z · P1 step 3 · Cold start passed
+
+The judge ran `make test` first on an empty Docker engine from 05:07:05Z. Project `aftersweep-test-67754-29311-25678` reported PostgreSQL health, initialized AfterSweep protocol 2025-11-25 and returned zero tools. Exit 0. No containers, project volumes, networks or local service image tags remained. No edits or blockers. Next, the judge challenges cleanup in a disposable copy.
+
+### 2026-12-24T05:09:50Z · P1 step 3 · Working targets verified
+
+The orchestrator ran `make build`, `make up`, `make stop` and `make clean` in a new throwaway project `p1targets` on the temporary engine. `curl` on `/health/` returned PostgreSQL. `docker compose exec -T db psql` reported 17.9 and two migrations. The running MCP image reported SDK 1.26.0. `docker volume inspect p1targets_pgdata` confirmed volume retention. No working database touched. Next, the judge checks the failure path.
+
+### 2026-12-24T05:09:57Z · P1 step 3 · Deliberate failure observed
+
+The judge injected `raise AssertionError('deliberate')` after tool listing in a disposable copy of `mcp_service/client.py`. `make test` reported the deliberate error, recipe status 1 and Make exit 2. The test project was removed. No tracked edits. Next, the judge reruns the unchanged suite.
+
+### 2026-12-24T05:09:58Z · P1 step 3 · Cleanup review finding
+
+The orchestrator found that the cleanup-only branch could replace a successful test status. Infrastructure confirmed with `cat dev/test.sh` and `git status --short -- dev/test.sh`. The prior mock expectation did not enforce exact preservation. Next, the original infrastructure owner fixes this branch and the judge retests both outcomes.
+
+### 2026-12-24T05:10:05Z · P1 step 3 · Fresh challenge passed
+
+The judge set `COMPOSE_PROJECT_NAME` to a disposable sentinel project for the intentional failure. Docker volume inspection confirmed its labeled empty volume survived while the generated test project disappeared. No test ports published. The judge removed only the empty sentinel. Next, the judge verifies the unmodified suite.
+
+### 2026-12-24T05:10:15Z · P1 step 3 · Cleanup correction
+
+Infrastructure corrected `dev/test.sh` to warn with the project name when teardown fails and retain the original status. `bash -n dev/test.sh`, six mocked Bash cases via `python3 -B` and `git diff --check -- dev/test.sh` passed. No blockers. Next, the judge independently tests simultaneous failures.
+
+### 2026-12-24T05:10:25Z · P1 step 3 · Unmodified rerun passed
+
+The judge reran `make test` on the unchanged client with the corrected cleanup script. Exit 0 with PostgreSQL and AfterSweep protocol 2025-11-25, zero tools. `cmp` confirmed the rerun used the staged harness. `docker ps -a` and `docker volume ls` showed no test resources. No edits or blockers. Next, the judge issues the phase verdict.
+
+### 2026-12-24T05:10:33Z · P1 step 3 · Independent Phase 1 verdict
+
+**PASS.** The judge confirmed cold success, deliberate failure and unmodified success with no residual test containers, networks, volumes or service image tags. Running `/bin/bash dev/test.sh` with a fake Docker CLI forced cleanup error 98 and log error 97. The script warned and preserved 0 for success, 43 for client failure and 42 for startup failure. The fresh project-name challenge and regressions passed. No changes or blockers. Next, the orchestrator retires the disposable engine.
+
+### 2026-12-24T05:10:53Z · P1 step 3 · Checkpoint
+
+The orchestrator removed only the new review VM and its disposable data with `colima delete aftersweep-review --force --data` and removed the temporary Compose binary. `colima list` and `docker context ls` confirmed the original stopped profile and default context. The default host still lacks a running engine and Compose plugin. The review ran on Linux ARM64. AMD64 pins were checked statically. The orchestrator updated this handoff, reviewed `git diff --cached` and checked whitespace. No open questions. Next, commit locally and wait for the user’s next prompt.

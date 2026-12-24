@@ -1,0 +1,40 @@
+# No published ports here. Each test project gets its own network and volume.
+services:
+  db:
+    image: postgres:17.9-bookworm
+    environment: &postgres
+      POSTGRES_DB: aftersweep
+      POSTGRES_USER: aftersweep
+      POSTGRES_PASSWORD: local-only
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "aftersweep", "-d", "aftersweep"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  backend:
+    build: ./backend
+    environment:
+      <<: *postgres
+      POSTGRES_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health/', timeout=2).close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  mcp:
+    build: ./mcp_service
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8001), timeout=2).close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:
