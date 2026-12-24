@@ -1,0 +1,6 @@
+services:
+  browser:
+    build:
+      context: .
+      dockerfile: dev/ui/Dockerfile
+    shm_size: 1gb

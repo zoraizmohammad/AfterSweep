@@ -1,0 +1,4 @@
+# Match the browser binaries in the Playwright image.
+playwright==1.55.0
+greenlet==3.2.4
+pyee==13.0.0

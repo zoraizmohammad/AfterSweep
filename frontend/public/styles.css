@@ -162,7 +162,7 @@ button:disabled { opacity: .55; cursor: default; }
 .brief-open { border-left: 1px solid var(--rule); padding-left: 1.75rem; }
 #brief-caption { margin: 0; color: var(--ink); font-size: .87rem; font-weight: 650; }
 #brief-examples { list-style: none; padding: 0; margin: .3rem 0 0; }
-#brief-examples li { display: grid; align-items: baseline; grid-template-columns: auto 1fr; gap: .1rem .65rem; padding-block: .52rem; }
+#brief-examples li { display: grid; align-items: baseline; grid-template-columns: auto 1fr; gap: .4rem .65rem; padding-block: .52rem; }
 #brief-examples li + li { border-top: 1px solid var(--rule); }
 #brief-examples time { grid-column: 2; }
 .example-name { color: var(--ink); font-weight: 550; white-space: pre-wrap; text-wrap: pretty; }

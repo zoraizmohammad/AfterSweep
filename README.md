@@ -27,8 +27,8 @@ The test project publishes no ports. It builds the images, initializes PostgreSQ
 applies and checks migrations, runs Django tests and exercises the MCP SDK over
 HTTP against the same REST data. SQL snapshots check read isolation and the
 exact rows added by writes. A smoke check in the existing MCP container
-fetches the page and its CSS and JavaScript, then compares proxied jobs and
-report data with the REST fixture. It makes no writes and requires no browser.
+fetches the page and its CSS and JavaScript, then compares proxied jobs,
+histories and report data with the REST fixture. It makes no writes and requires no browser.
 The harness removes its own resources on exit.
 No prior startup, seed, host language runtime, environment file, LLM or API
 key is required.
@@ -46,8 +46,27 @@ database default and a persistent development volume. Keep it off public network
 
 The [Phase 3 review](dev/review.md) covers clean runs, the intentional
 failure control, client approvals and optional measurements. The latest
-suite includes 44 Django tests, four MCP handler tests with controlled
+suite includes 50 Django tests, four MCP handler tests with controlled
 upstream responses and network checks for all three tools.
+
+### Browser review
+
+Run `make test-ui` separately for the [Phase 4 acceptance checks](dev/ui/review.md).
+It downloads a larger Playwright image on first use. Chromium, the Python
+test runner and the MCP SDK run inside Docker on an isolated network with
+no published ports. The suite uses a fresh database, exercises the empty
+installation, loads the sample sweep and removes the test project on exit.
+It needs no prior setup, host browser, API key or language runtime.
+
+To keep desktop, tablet and phone screenshots of both states, run
+
+```sh
+UI_SCREENSHOTS=test-results/screens make test-ui
+```
+
+The screenshot directory is optional and ignored by Git. The browser and
+MCP client use the same Django records. The suite checks that a browser
+deletion also prevents a late MCP retry from restoring the job.
 
 | Working environment | Effect |
 | --- | --- |
@@ -422,8 +441,7 @@ See [the handoff](handoff.md) for progress and remaining work, and
 
 ## Remaining work and evidence
 
-- Continue dashboard review across browsers and exercise the complete
-  workflow with reviewer data.
+- Check additional browser engines and rehearse the workflow with reviewer data.
 - Evaluate live model behavior, rehearse the clean setup and seeded workflow,
   and verify reviewer access to the repository and original session evidence.
   Transcripts and recordings are kept separately. Links are pending.

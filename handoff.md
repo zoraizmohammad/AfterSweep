@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 4 · Step 26 PASS.** Job history verified from the table and morning handoff. No open decisions or blockers.
-Next, the orchestrator awaits step 27, the Phase 4 review. Step 19 remains skipped. Step 28 is scheduled for live agent evaluation and step 29 for performance experiments.
+**Phase 4 · Step 27 PASS.** Dashboard review complete. See [acceptance evidence](dev/ui/review.md). No open decisions or blockers.
+Next, the orchestrator awaits step 28. Step 19 remains skipped. Step 28 is scheduled for live agent evaluation and step 29 for performance experiments.
 Resume with `git status -sb` and `git log -1 --oneline`.
 
 ## Progress
@@ -13,7 +13,7 @@ Resume with `git status -sb` and `git log -1 --oneline`.
 | 1. Engineering foundation | 1–3 | PASS · cold test and failure path verified |
 | 2. Jobs and first MCP read | 4–10 | PASS · two clean runs and live cursor challenge |
 | 3. Agent tools and skill | 11–20 | PASS · SDK, skill and client policy verified |
-| 4. Dashboard | 21–27 | In progress · status history verified |
+| 4. Dashboard | 21–27 | PASS · browser, REST and MCP lifecycle verified |
 | 5. Evaluation and delivery | 28–34 | Pending |
 
 ## Delivery requirements to carry forward
@@ -842,3 +842,17 @@ The judge’s predeclared expectations and observations use PENDING/RUNNING/COMP
 - **20:25:54Z** Independent judge **PASS**. Chrome 159 verified 53 events over three pages against PostgreSQL, reload after intervening mutation, expired cursor, deletion, 503 retry, keyboard focus, Escape and a delayed response with cancellation bypassed. Screenshots and test logs under /tmp/as26judge. Other browser engines untested.
 - **20:26:03Z** Orchestrator's repeat restricted-PATH copy `make test` exited 0. Both runs passed 50 Django tests, four MCP tests, 11 SDK sessions, migration and expanded proxy checks. At 20:26:07Z verified zero remaining test containers or volumes and removed as26.
 - **20:26:19Z** Active work to staged review was 195 seconds from 20:23:04Z counting parallel tasks once. Next, orchestrator commits locally and awaits step 27.
+
+### 2026-12-24 · P4 step 27 · Independent dashboard review
+
+- **20:28:30Z** Orchestrator checked clean 8e63128 and project instructions. Independent judge read the original Rescale PDF outside Git and defined the acceptance matrix before inspecting implementation. The additional challenge required Escape to return focus to the correct duplicate's Delete button without a write.
+- **20:29:10Z** Early Playwright image pull failed while the temporary Colima as27 socket was starting. At 20:29:48Z a readiness wait and retry succeeded.
+- **20:30:06Z** Infrastructure built the isolated runner in Makefile, docker-compose.ui.yml, dev/test-ui.sh and dev/ui Docker and dependency files. Judge owned test_ui.py and review.md. Orchestrator added sdk.py for Streamable HTTP calls from synchronous Playwright. Created a keyed Running job in separate as27sentinel and captured its job, history and receipt with psql.
+- **20:30:42Z** First disposable negative run failed before reaching its intended assertion. The judge's SDK helper used name for both tool and job. The unmodified UI run reproduced this at 20:30:46Z. Both projects cleaned up.
+- **20:30:54Z** Restricted-PATH `make test` in a clean local clone passed 50 Django tests, four MCP tests, 11 SDK sessions and proxy smoke without browser dependencies. Eight watcher checks passed separately.
+- **20:31:01Z** Judge renamed the argument and strengthened stale-response synchronization. At 20:31:11Z the deliberate assertion placed first in a disposable copy returned Make exit 2 and the UI project was removed.
+- **20:31:19Z** Corrected `make test-ui` passed both stages. SDK-created #1 appeared in Chromium, the Failed status recorded in Chromium appeared in MCP and history, UI deletion left no job and replay failed. Judge then found the handoff focus ring touching its timestamp in screenshots.
+- **20:31:47Z** Original frontend owner increased the example row gap in frontend/public/styles.css. At 20:32:15Z the new geometry check on the preserved original CSS measured 4.09px overlap at 390px. The identical check and full suite on corrected CSS passed at 20:32:18Z.
+- **20:32:29Z** Independent judge **PASS**. Reviewed empty and seeded screenshots at 390, 768 and 1440px. Playwright 1.55.0 and Chromium 140 verified 60 jobs, delayed responses, faults, keyboard focus and off-page history. Separate SQL snapshot matched byte for byte after cleanup. README.md documents optional screenshots and browser setup. Logs in /tmp/as27.2QnPge3c and screenshots in ~/as27shots.VdsikFdK outside Git. Other engines, physical touch and screen readers remain untested.
+- **20:32:47Z** Repeat make test-ui without screenshot export also exited 0.
+- **20:33:04Z** Active work through staged review was 274 seconds from 20:28:30Z counting parallel work once. Next, orchestrator verifies the local commit from a clean clone and awaits step 28. Agent evaluation and performance experiments remain pending.

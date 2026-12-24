@@ -1,0 +1,4 @@
+**
+!mcp_service/requirements.txt
+!dev/ui/requirements.txt
+!dev/ui/*.py
