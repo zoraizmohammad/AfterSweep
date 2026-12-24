@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 3 · Step 17 PASS.** Independent MCP write checks A–G passed.
-Next, the orchestrator awaits step 18 for the portable operator skill. No open decisions or blockers.
+**Phase 3 · Step 18 PASS.** Standalone shift-brief and Codex approval behavior verified.
+Next, the orchestrator awaits step 19 for live agent and performance evaluations. No open decisions or blockers.
 Resume with `git status -sb` and `git log -1 --oneline`.
 
 ## Progress
@@ -12,7 +12,7 @@ Resume with `git status -sb` and `git log -1 --oneline`.
 | --- | --- | --- |
 | 1. Engineering foundation | 1–3 | PASS · cold test and failure path verified |
 | 2. Jobs and first MCP read | 4–10 | PASS · two clean runs and live cursor challenge |
-| 3. Agent tools and skill | 11–20 | In progress · MCP write safety checks passed |
+| 3. Agent tools and skill | 11–20 | In progress · portable operator skill verified |
 | 4. Dashboard | 21–27 | Pending |
 | 5. Evaluation and delivery | 28–34 | Pending |
 
@@ -707,3 +707,21 @@ The judge’s predeclared expectations and observations use PENDING/RUNNING/COMP
 - **17:43:08Z** Unmodified suite exited 0. No migration drift, 41 Django tests including both synchronized database races, 11 network SDK sessions. Job 35 added exactly one PENDING event and receipt with unrelated rows unchanged. Discarding a successful response simulated caller loss. A fresh session recovered ID 36. Concurrent clients returned one creation and one replay of 37. A distinct key created same-name ID 38.
 - **17:43:16Z** Independent judge **PASS A–G**. Conflict, 33 invalid inputs, four unsupported tools and literal labels in both reads left 39 jobs/63 events/4 receipts unchanged. Job 35 replayed as RUNNING. DELETE removed it and both events, leaving a null-linked receipt. Late retry preserved 38/61/4. A PostgreSQL waiter confirmed real contention during a separate HTTP timeout on replay. Same-ID/name guidance and successful retry of 36 verified. No server crash simulated or production defect observed.
 - **17:43:17Z** Orchestrator matched tested file hashes and verified empty test resources after both runs. Removed temporary Compose and engine via `colima delete as17 --force --data`. Fresh keys still allow unlimited pending records. Model behavior remains for step 19. Next, orchestrator commits verified tests and awaits step 18.
+
+### 2026-12-24 · P3 step 18 · Portable shift brief
+
+- **17:44:02Z** Orchestrator read AGENTS.md, handoff and MCP contracts. `git status -sb` and `git log -2 --oneline` showed clean main at f41c9ea. Default Docker and Compose unavailable.
+- **17:44:15Z** Judge predeclared independent portability, field, safety and reporting edge checks. Ordinary role tasks split skill authorship and independent review. Orchestrator checked the official Agent Skills specification and Codex skill and MCP guides linked in README.md.
+- **17:44:38Z** Orchestrator verified CLI 0.179.0 via `codex --version`, isolated `codex mcp get aftersweep --json` and generated app-server schemas. All eight offline tests passed with `python3 -B -m unittest discover -s dev -p 'test_watch.py'`.
+- **17:44:40Z** Verified Compose 2.40.3 checksum and started temporary Docker via `colima start as18 --activate=false`. Launched isolated regressions then a separate local connection check.
+- **17:44:53Z** MCP specialist authored .agents/skills/shift-brief/SKILL.md. Host Python lacked PyYAML.
+- **17:44:53Z** Specialist ran skill-creator's quick_validate.py with `uv run --offline --no-project --with pyyaml python`. Validation passed without adding a dependency.
+- **17:45:04Z** Judge validated standalone YAML and reviewed zero recent failures with older failed jobs, changed states, truncated duplicate labels, inconsistent counts, unsupported filters and destructive requests against the actual contract.
+- **17:45:16Z** Orchestrator's isolated Codex app-server discovered the copied skill and effective writes setting. No tools while the local endpoint was still offline.
+- **17:45:35Z** `make test` exited 0 with no migration drift, 41 Django tests, SDK reads, races, timeout and deletion regressions. Test volume and network removed.
+- **17:45:43Z** After `COMPOSE_PROJECT_NAME=as18live make up`, Codex discovered all three annotated tools. Initial local scripted provider sent flat function names, so the probe did not dispatch calls.
+- **17:45:48Z** Orchestrator corrected the external probe to use the advertised MCP namespace. Both reads completed without approval. Codex requested approval for create_pending_job. Declining left zero jobs, events and receipts. This tests client policy with scripted calls, without evaluating a model.
+- **17:46:09Z** README.md updated with isolated installation, explicit invocation and separate optional write review.
+- **17:51:44Z** Orchestrator replayed README setup through `codex mcp get aftersweep` in another temporary directory and repeated the on-request/read-only app-server probe. Same policy and results. No global configuration edits. Logs under /tmp/as-step18.9VXpPLW3/{test,approval,recheck}.log.
+- **17:52:01Z** Orchestrator confirmed PostgreSQL 0/0/0 again, tore down as18live via Compose down --volumes and removed the isolated engine via colima delete as18 --force --data. No test containers or volumes remained.
+- **18:58:07Z** Independent judge **PASS** after reviewing both client traces, installation, skill and regressions. Orchestrator to commit locally and await step 19. Live language-model judgment remains unverified.

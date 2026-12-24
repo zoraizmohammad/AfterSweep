@@ -84,7 +84,7 @@ filter alone cannot reconstruct the overnight history.
 
 After startup, open [Django health](http://127.0.0.1:8000/health/) to check
 PostgreSQL. The MCP endpoint is `http://127.0.0.1:8001/mcp`. The server and
-client share one image with MCP SDK 1.26.0. The skill and dashboard are pending.
+client share one image with MCP SDK 1.26.0. The dashboard is pending.
 
 ## Try an overnight sweep
 
@@ -150,6 +150,52 @@ use the JSON `error` field. HEAD responses have no body.
 Connect a Streamable HTTP client to `http://127.0.0.1:8001/mcp`. Initialize
 the session and discover two read-only tools and one write tool. All three
 use Django over the internal network. The MCP service has no database credentials.
+
+### Install the read-only shift brief in Codex
+
+Start with a running local AfterSweep server and the [shift-brief directory](.agents/skills/shift-brief).
+The operator needs only this directory and the MCP connection. The skill follows
+the [Agent Skills specification](https://agentskills.io/specification).
+
+In a new Bash or Zsh terminal, start in the folder containing `shift-brief/`
+(`.agents/skills/` in this checkout). These setup commands create a private
+[Codex workspace](https://developers.openai.com/codex/skills/) and a separate
+Codex home. Keep this terminal open to reuse the settings.
+
+```bash
+review=$(mktemp -d)
+export CODEX_HOME="$review/home"
+mkdir -p "$CODEX_HOME" "$review/work/.agents/skills"
+cp -R shift-brief "$review/work/.agents/skills/"
+cd "$review/work"
+cat > "$CODEX_HOME/config.toml" <<'TOML'
+[mcp_servers.aftersweep]
+url = "http://127.0.0.1:8001/mcp"
+default_tools_approval_mode = "writes"
+TOML
+codex mcp get aftersweep
+codex -a on-request -s read-only
+```
+
+Sign in if prompted. Keep the temporary home private. The CLI's `mcp get`
+shows the configured address. In Codex, check `/mcp` for the connected server
+and its three tools. If unavailable, check that the service is running on
+this machine and restart Codex. Use the skill explicitly with this request.
+
+> $shift-brief Which jobs failed overnight and which still need attention?
+
+Expect a rolling 24-hour UTC report across all retained jobs. The skill
+never creates jobs. For a separate write check, open a fresh session without
+the skill and explicitly request one pending job using a fresh UUID and a
+name you choose. Inspect the approval prompt. Decline to leave data unchanged.
+Approve only if you want a real record. Save the ID you supplied for retries.
+
+[Codex MCP settings](https://developers.openai.com/codex/mcp/) define
+`writes` by the tool's read-only annotation. In Codex CLI 0.179.0, a local
+scripted app-server check discovered the copied skill and all three tools.
+Both reads completed without prompting. `create_pending_job` requested
+approval and declining left PostgreSQL empty. This checks client policy
+with scripted calls. Live model behavior remains to be evaluated.
 
 ### Read jobs through MCP
 
@@ -348,8 +394,8 @@ The first nine commits span 50 minutes 51 seconds on December 24, 2026.
 Active work time was not tracked separately. The review ZIP includes
 `GIT_HISTORY.txt` with hashes and subjects only.
 
-1. **Agent tools and skill.** Evaluate write safety and provide an
-   installable overnight review skill with a working agent configuration.
+1. **Agent tools and skill.** Evaluate live agent behavior and measure
+   performance before the Phase 3 review.
 2. **Dashboard.** Build and containerize the paginated job view with create,
    status change and delete actions, validation, refresh and error handling.
 3. **Final review.** Rehearse a clean install, tests and a seeded sweep with
