@@ -19,4 +19,24 @@ def create_job(name: str) -> Job:
     with transaction.atomic():
         job = Job.objects.create(name=name)
         JobStatus.objects.create(job=job, status_type=StatusType.PENDING)
-    return job
+        return Job.objects.with_current_status().get(pk=job.pk)
+
+
+def append_status(job_id: int, status_type: str) -> Job:
+    if not isinstance(status_type, str) or status_type not in StatusType.values:
+        raise ValidationError(
+            f"Expected status_type to be one of {', '.join(StatusType.values)}."
+        )
+
+    with transaction.atomic():
+        job = Job.objects.select_for_update().get(pk=job_id)
+        # The timestamp default runs after the lock, even if another writer held it.
+        JobStatus.objects.create(job=job, status_type=status_type)
+        job.save(update_fields=["updated_at"])
+        return Job.objects.with_current_status().get(pk=job.pk)
+
+
+def delete_job(job_id: int) -> None:
+    with transaction.atomic():
+        job = Job.objects.select_for_update().get(pk=job_id)
+        job.delete()

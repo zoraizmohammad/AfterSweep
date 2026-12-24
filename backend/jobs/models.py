@@ -4,7 +4,19 @@ from django.utils import timezone
 MAX_NAME_LENGTH = 120
 
 
+class JobQuerySet(models.QuerySet):
+    def with_current_status(self):
+        latest = JobStatus.objects.filter(job_id=models.OuterRef("pk")).order_by(
+            "-timestamp", "-id"
+        )
+        return self.annotate(
+            current_status=models.Subquery(latest.values("status_type")[:1])
+        )
+
+
 class Job(models.Model):
+    objects = JobQuerySet.as_manager()
+
     name = models.CharField(max_length=MAX_NAME_LENGTH)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

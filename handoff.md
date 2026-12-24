@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 2 · Step 4 PASS.** Atomic job creation is verified on PostgreSQL.
-No open questions. The orchestrator awaits step 5. The temporary Docker engine is gone.
+**Phase 2 · Step 5 PASS.** REST history updates and deletion verified. No open decisions.
+Next, the orchestrator awaits step 6. The temporary Docker engine is gone.
 Resume with `git status -sb` and `git log -1 --oneline`.
 
 ## Progress
@@ -11,7 +11,7 @@ Resume with `git status -sb` and `git log -1 --oneline`.
 | Phase | Prompts | State |
 | --- | --- | --- |
 | 1. Engineering foundation | 1–3 | PASS · cold test and failure path verified |
-| 2. Jobs and first MCP read | 4–10 | In progress · job creation |
+| 2. Jobs and first MCP read | 4–10 | In progress · REST mutations |
 | 3. Agent tools and skill | 11–20 | Pending |
 | 4. Dashboard | 21–27 | Pending |
 | 5. Evaluation and delivery | 28–34 | Pending |
@@ -238,3 +238,51 @@ The orchestrator switched the wrapper variable to `rc` and ran `make test` with 
 ### 2026-12-24T05:15:04Z · P2 step 4 · Checkpoint
 
 The orchestrator reran the unmodified `make test` (exit 0 at 05:15:00Z). No model drift, all six tests passed, PostgreSQL health and MCP initialization passed and no test resources remained. `colima delete as-step4 --force --data` retired only the temporary VM. Removed the temporary Compose binary. `colima list` confirmed the original profile stayed stopped. `git diff --cached` and `git diff --cached --check` covered the backend, harness, README and handoff. No blockers. The default host still needs a running Docker engine and Compose v2. Next, the orchestrator commits locally and waits for step 5.
+
+### 2026-12-24T05:18:37Z · P2 step 5 · Baseline
+
+The orchestrator reviewed the notes, Django creation files, migration and `dev/test.sh` with `cat`. `git status -sb` and `git log -1 --oneline` showed clean main at `2e5427c`. `docker compose version` failed on the default host as before. No edits. Next, the orchestrator provisions an isolated engine.
+
+### 2026-12-24T05:18:47Z · P2 step 5 · Expected behavior
+
+Before edits, the judge read the job code and defined persisted-row checks for recovery from FAILED, repeated events, timestamp ties, invalid requests, missing jobs, transactional rollback and same-name deletion. The existing index already supports the requested ordering. No blockers. The orchestrator delegated separate production and acceptance files in parallel through ordinary tasks.
+
+### 2026-12-24T05:19:15Z · P2 step 5 · Startup probe
+
+The orchestrator ran `python3 -B -m unittest discover -s dev -p 'test_watch.py'` (eight passed). The temporary Docker socket was still unavailable to `docker version` during boot. No edits. Next, the orchestrator waits for startup.
+
+### 2026-12-24T05:19:28Z · P2 step 5 · Runtime ready
+
+The orchestrator verified the temporary Compose v2.40.3 download with `shasum -a 256 -c sum`. `colima start as-step5 --activate=false --cpu 2 --memory 3 --disk 12` finished and `docker version` returned engine 29.5.2. No repository changes or remaining blocker. Next, the judge runs the integrated suite.
+
+### 2026-12-24T05:19:56Z · P2 step 5 · REST contract
+
+The orchestrator updated `README.md` with the PATCH and DELETE contract. Job IDs distinguish duplicate names. The existing MCP server exposes neither action. `git diff --check` passed. No blockers. Next, the Django engineer finishes the shared query and routes.
+
+### 2026-12-24T05:20:21Z · P2 step 5 · Transaction review
+
+The Django engineer changed `backend/aftersweep/urls.py` and `backend/jobs/{models,services,views}.py`. The orchestrator inspected those files with `cat`. POST and PATCH now read the same correlated latest-status query ordered by timestamp then ID, both descending. PATCH validates before locking and creates the event inside the lock, then updates the parent and reloads it. DELETE locks the same parent before cascading. No schema or MCP changes. Next, the orchestrator tests a blocked writer.
+
+### 2026-12-24T05:20:24Z · P2 step 5 · Independent checks
+
+The judge added six tests in `backend/jobs/test_mutations.py` including a controlled failure after the parent update and launched `make test` on a fresh engine. The orchestrator started a separate `docker compose -p as5-lock -f docker-compose.yml up --build --wait --wait-timeout 90 backend` with no published ports. No blockers. Next, compare HTTP responses and PostgreSQL rows.
+
+### 2026-12-24T05:20:44Z · P2 step 5 · Backend checks
+
+The Django engineer ran `uv run --offline --no-project --python 3.12 --with-requirements requirements.txt python -B -`. Django checks, generated SQL ordering, 21 invalid bodies, nine invalid IDs on both methods and mocked responses passed. `git diff --check` passed. No further files or blockers. Next, the judge checks the integrated database behavior.
+
+### 2026-12-24T05:20:55Z · P2 step 5 · Independent verdict
+
+**PASS for step 5.** The judge’s `make test` exited 0 with 12 PostgreSQL tests, no migration drift, healthy Django and an MCP session with zero tools. The judge verified FAILED to COMPLETED, repeated states, timestamp ties, rejection without writes, rollback after the parent update, JSON 404s and an empty 204 that retained only the same-name sibling and its history. No remaining suite resources or edits. Next, the orchestrator verifies lock timing separately.
+
+### P2 step 5 · Lock observation failed during the 05:20:24Z–05:21:02Z probe window on 2026-12-24
+
+The orchestrator used `docker compose exec -T backend python -` with psycopg and HTTP. Polling PostgreSQL activity inside the blocking transaction did not observe the waiting query. The assertion failed and the throwaway stack was removed. No application edits. Next, the orchestrator refreshes the statistics snapshot on each poll.
+
+### 2026-12-24T05:21:09Z · P2 step 5 · Lock and persisted history verified
+
+The orchestrator reran the probe with `pg_stat_clear_snapshot()` and inspected the blocking PID. PostgreSQL reported a waiting SELECT FOR UPDATE. Immediately before release the clock read 05:21:09.347949Z. The new event timestamp was 05:21:09.348635Z. Direct SQL returned PENDING, FAILED, COMPLETED, COMPLETED for job 1 and PENDING for job 2. An invalid PATCH changed no rows. DELETE removed only job 1 and its events, then returned 404 on retry. No edits or blockers. Next, the orchestrator reruns the suite against the staged code.
+
+### 2026-12-24T05:21:46Z · P2 step 5 · Checkpoint
+
+The orchestrator reviewed `git diff --cached` and reran `make test`. All 12 tests passed at 05:21:42Z, including creation regressions. No migrations missing. MCP still has zero tools. `docker ps -a` and `docker volume ls` were empty. Removed only the temporary engine with `colima delete as-step5 --force --data` and its temporary Compose binary. The default host still needs Docker and Compose v2. Updated this handoff. No unresolved blockers. Next, commit locally and wait for step 6.

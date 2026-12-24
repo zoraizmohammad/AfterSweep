@@ -35,8 +35,8 @@ seed data, model or key is required.
 
 After startup, open [Django health](http://127.0.0.1:8000/health/) to check
 PostgreSQL. The MCP endpoint is `http://127.0.0.1:8001/mcp`. The server and
-client share one image with MCP SDK 1.26.0. Job listing, status changes, deletion,
-MCP tools, the skill, sample data and the dashboard are still pending.
+client share one image with MCP SDK 1.26.0. Job listing, MCP tools, the skill,
+sample data and the dashboard are still pending.
 
 ## Create a job
 
@@ -55,6 +55,22 @@ entry commit together. Reusing a name creates a distinct job.
 Names must contain 1–120 characters after trimming. Invalid JSON, invalid names
 and extra fields (including an initial status) return 400. Use `application/json`
 to avoid a 415 response.
+
+## Change status or delete a job
+
+Use the ID returned by POST to target a single job, even if names repeat.
+These actions are available only through the dashboard's REST API.
+
+| Request | Result |
+| --- | --- |
+| `PATCH /api/jobs/<id>/` with JSON `{"status_type":"COMPLETED"}` | HTTP 200 with the refreshed job in the same format as POST. |
+| `DELETE /api/jobs/<id>/` | HTTP 204 with an empty body. The job and its entire history are removed. |
+
+PATCH accepts only `status_type`. Use `PENDING`, `RUNNING`, `COMPLETED` or
+`FAILED`. Each accepted request adds an event, even when the state repeats.
+The latest timestamp determines the current status. The larger event ID wins
+when timestamps tie. Invalid input returns 400 and missing jobs return 404,
+both with a JSON `error` message.
 
 See [the handoff](handoff.md) for progress and remaining work, and
 [the contributor guide](AGENTS.md) for roles, checks and Git conventions.
