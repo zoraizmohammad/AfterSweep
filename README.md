@@ -1,22 +1,27 @@
 # AfterSweep
 
-**[Explore the interactive demo](https://aftersweep.vercel.app/)** · Recorded, read-only sample data · No sign-in
+**[Explore the interactive demo](https://aftersweep.vercel.app/)** · Vercel browser sandbox · No sign-in
 
-Which jobs failed in the last 24 hours, and which still need attention?
-AfterSweep answers across all jobs retained on the installation.
+AfterSweep shows engineers which simulation jobs failed in the last 24 hours
+and which still need attention across all jobs retained on the installation.
+
+Create, update or delete sample jobs in a private copy of a recorded sweep.
+Changes stay in this tab until reset or refresh. The MCP Explorer shows
+recorded tool calls. The full Docker application runs Django, PostgreSQL
+and a live MCP server. Neither environment launches simulations.
 
 ## Reviewer quick start
 
-1. **Explore [aftersweep.vercel.app](https://aftersweep.vercel.app/).** Compare the histories of the two jobs named `wing-mesh-17`. Select **After** to see why fewer jobs need attention even though the failure count stays the same.
+1. **Open [aftersweep.vercel.app](https://aftersweep.vercel.app/)** and select **Start guide**. Compare both `wing-mesh-17` histories and mark the twice-failed job Running. See why the failure count stays the same.
 2. **Run `make test`** from the project root with Make, Bash, Docker and Compose v2. The isolated tests need no API key or AI client.
 3. **Start the live application** with `make up`, then load sample jobs with `make seed`. Open the [local dashboard](http://127.0.0.1:8080) to [try the sweep](#try-an-overnight-sweep) and change job statuses.
 4. **[Connect Codex and install the `shift-brief` skill](#install-the-read-only-shift-brief-in-codex).** The skill reads the live MCP server at `http://127.0.0.1:8001/mcp`.
-5. **Review the results.** See the [performance investigation](dev/performance.md) and [real-agent evaluation](dev/agent-evals.md), including corrected responses and the blocked write.
+5. **Review the results.** See [why the faster filter lost on common failures](dev/performance.md) and [how the agent handled misleading names and a blocked write](dev/agent-evals.md).
 6. **Trace an AI-assisted fix.** Follow the [judge’s failing browser test and successful rerun](dev/ui/review.md#lost-status-response--25-december-2026) alongside the [engineering log](handoff.md#2026-12-25--p5-step-31--adversarial-review). Original session transcripts remain private pending review.
 
 [![Recorded AfterSweep morning handoff showing two unresolved jobs and the two wing-mesh-17 histories available for comparison](demo/dashboard.png)](https://aftersweep.vercel.app/)
 
-[How the public snapshots were recorded and published](demo/README.md)
+[90-second walkthrough](demo/walkthrough.md) · [Sandbox architecture, capture and deployment](demo/README.md) · [Query tradeoffs](#what-changes-at-scale)
 
 ## Review environment
 

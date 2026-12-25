@@ -1,9 +1,16 @@
-# The recorded sweep
+# Browser sandbox
 
-[Public demo](https://aftersweep.vercel.app/) serves only the ten assets under
-`demo/public/`. Changing snapshots, filtering and opening history read local
-data in the browser. The [Docker application](../README.md) persists changes
-and serves live REST and MCP requests. Neither runs a solver.
+[Open AfterSweep on Vercel](https://aftersweep.vercel.app/) or follow the
+[90-second walkthrough](walkthrough.md). Only the twelve assets in
+`demo/public/` are served. Each tab clones the recorded sweep in memory.
+Local edits advance the recorded clock by one second and recompute the
+rolling report over retained sample events. The sample table shows eight
+rows per page. Reloading or choosing **Reset demo** discards edits.
+
+The MCP explorer always shows the original SDK captures. Its lost reply
+is an illustration. It does not send requests to a live agent or MCP server.
+The [Docker application](../README.md) provides real signed cursors, transactions,
+PostgreSQL persistence, API writes and agent tools. Neither runs a solver.
 
 ## Refresh the recording
 
@@ -22,8 +29,14 @@ volume and seeds eight jobs. It captures every history, the REST list and
 handoff, and the two MCP reads via SDK. It resolves reference 102 in the seed
 mapping, records one RUNNING event via PATCH and captures again. The reports
 use independent cutoffs, so the generator compares their facts and keeps both
-timestamps. It also extracts the million-job measurements from
-[the benchmark CSV](../dev/benchmark-results.csv). The [evaluation summary](public/evaluation.js)
+timestamps. After those reads it records tool input schemas and a real SDK
+creation and replay. REST deletes the job. The late retry fails and the
+generator checks that one receipt remains with no job attached. The
+sample request ID identifies this disposable example only.
+
+The generator extracts selected measurements at three scales from the
+[SQL](../dev/benchmark-results.csv) and [transport](../dev/transport-results.csv)
+runs. See [measurement conditions](../dev/performance.md). The [evaluation summary](public/evaluation.js)
 is curated from [reviewed observations](../dev/agent-evals.md).
 
 For independent verification, keep the temporary directory path when setting
@@ -41,7 +54,7 @@ python3 dev/demo_check.py http://127.0.0.1:8732/
 
 ## Republish only the reviewed assets
 
-Use an authenticated Vercel CLI with the existing AfterSweep project's Hobby
+Use an authenticated Vercel CLI with the existing `aftersweep` project’s Hobby
 scope selected. Check the project and scope before deploying. The staging script
 rejects extra entries and symlinks. Review contents for sensitive data too.
 
@@ -60,7 +73,7 @@ Run the following only for the authorized owner of this project.
 python3 dev/demo_check.py https://aftersweep.vercel.app/
 ```
 
-Never link or upload the repository. Only the temporary directory contains
+Never link or upload the repository. Only the temporary staging directory contains
 the [Vercel output configuration](https://vercel.com/docs/build-output-api/primitives)
 and its static root. No functions, databases or runtime environment variables
 are needed. This personal, noncommercial portfolio demo uses
