@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-**Phase 5 · Step 32 PASS.** [Public demo](https://aftersweep.vercel.app/) verified anonymously on desktop and mobile Chromium. Static content from b55577a. Local Docker stack remains private. Q001 remains unresolved, with live-model write and replay untested.
+**Phase 5 · Step 32 PASS.** [Public demo](https://aftersweep.vercel.app/) verified anonymously on desktop and mobile Chromium. Static content from b55577a. README quick start and production screenshot verified. Local Docker stack remains private. Q001 remains unresolved, with live-model write and replay untested.
 Next, the orchestrator awaits step 33. Resume with `git status -sb` and `git log -2 --oneline`. Review delivery evidence and permissions before submission.
 
 ## Progress
@@ -940,3 +940,8 @@ The local Codex session contains user requests, assistant replies and delegation
 - **06:02:06Z · Independent PASS** Judge ran dev/demo_check.py against production in fresh anonymous Chromium contexts at 1440×960 and 390×844. Both snapshots, duplicate histories, filter challenge, reset, reload, navigation, charts and recorded tools matched. All assets byte-identical. Only static GETs, no console errors or overflow. Eight private/API paths returned 404. Six screenshots stored outside Git in ~/AfterSweep-demo-review-32/. Physical devices and other browser engines untested. Hobby limits can interrupt access.
 - **06:02:49Z** Orchestrator updated README.md and demo/README.md with public and live paths, reproduction, hosting constraints and redeployment. Delivery still needs final link, private evidence and access review. Await step 33.
 - **06:03:18Z** Active time through staged review was 6m58s, counting parallel work once.
+
+### 2026-12-25 · P5 step 32 · Reviewer documentation
+
+- **06:05:39Z** Orchestrator checked 01c0412 and the deployment record. Judge set acceptance before editing. Anonymous curl returned HTTP 200 for https://aftersweep.vercel.app/ with identical HTML. By 06:06:00Z the judge reran dev/demo_check.py against production, matching all ten assets on desktop and mobile Chromium.
+- **06:06:30Z** Orchestrator linked the six review steps in README.md. SHA-256 matched demo/dashboard.png to the judge's original demo-1440.png. Independent PASS on quick start, paths, anchors and evidence limits. Documentation only, no redeployment or application changes. Active through review 51s. Orchestrator awaits step 33. Original transcripts still require privacy and access review.

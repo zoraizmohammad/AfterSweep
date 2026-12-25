@@ -1,24 +1,22 @@
 # AfterSweep
 
-[Explore the interactive demo](https://aftersweep.vercel.app/) · Read-only, recorded sample data.
-Compare the two jobs named `wing-mesh-17`, then select **After** to see what changed.
-For live writes and MCP tools, run `make up` and `make seed` locally and open
-[the dashboard](http://127.0.0.1:8080). [How the demo is recorded and published](demo/README.md).
+**[Explore the interactive demo](https://aftersweep.vercel.app/)** · Recorded, read-only sample data · No sign-in
 
-> Across all jobs retained on this installation, which failed in the last 24 hours and still need attention?
+Which jobs failed in the last 24 hours, and which still need attention?
+AfterSweep answers across all jobs retained on the installation.
 
-Django records job changes in PostgreSQL. A separate
-Model Context Protocol (MCP) service reads current jobs and the morning report
-and can create one pending job per request through Django's REST API.
-The [shift brief](#install-the-read-only-shift-brief-in-codex) answers the
-question with one report call. The [Jobs dashboard](http://127.0.0.1:8080)
-shows the same morning handoff above the current job list.
+## Reviewer quick start
 
-Django owns validation, transactions, status ordering and reporting SQL.
-The MCP server maps three named tools to fixed internal HTTP endpoints.
-It validates arguments and results without database access. The portable
-skill uses only the read tools. Repository instructions apply separately
-to engineering work.
+1. **Explore [aftersweep.vercel.app](https://aftersweep.vercel.app/).** Compare the histories of the two jobs named `wing-mesh-17`. Select **After** to see why fewer jobs need attention even though the failure count stays the same.
+2. **Run `make test`** from the project root with Make, Bash, Docker and Compose v2. The isolated tests need no API key or AI client.
+3. **Start the live application** with `make up`, then load sample jobs with `make seed`. Open the [local dashboard](http://127.0.0.1:8080) to [try the sweep](#try-an-overnight-sweep) and change job statuses.
+4. **[Connect Codex and install the `shift-brief` skill](#install-the-read-only-shift-brief-in-codex).** The skill reads the live MCP server at `http://127.0.0.1:8001/mcp`.
+5. **Review the results.** See the [performance investigation](dev/performance.md) and [real-agent evaluation](dev/agent-evals.md), including corrected responses and the blocked write.
+6. **Trace an AI-assisted fix.** Follow the [judge’s failing browser test and successful rerun](dev/ui/review.md#lost-status-response--25-december-2026) alongside the [engineering log](handoff.md#2026-12-25--p5-step-31--adversarial-review). Original session transcripts remain private pending review.
+
+[![Recorded AfterSweep morning handoff showing two unresolved jobs and the two wing-mesh-17 histories available for comparison](demo/dashboard.png)](https://aftersweep.vercel.app/)
+
+[How the public snapshots were recorded and published](demo/README.md)
 
 ## Review environment
 
