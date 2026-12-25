@@ -57,35 +57,29 @@ registries and tags, with no digest or package-hash lock.
 
 ## Optional reproduction
 
-Run this Bash block from the project root. Each experiment creates its own
-disposable project with no host ports. The payload check writes 51 jobs.
-Neither script runs under `make test`.
+The [scale investigation](performance.md) supersedes the original SQL
+microbenchmark. The PostgreSQL numbers below are historical. For the exact
+earlier script see `git show e60ed5a:dev/measure.py`.
+
+To repeat the separate Unicode payload check, run this Bash block from the
+project root. It creates 51 jobs in an isolated project with no host ports.
 
 ```bash
 (
   set -eu
-  for check in sql payload; do
-    (
-      c=(docker compose -p "as-review-$$-$RANDOM-$check" -f docker-compose.yml)
-      trap '"${c[@]}" down --volumes --remove-orphans --rmi local' EXIT
-      "${c[@]}" up --build --wait --wait-timeout 90
-      if [[ "$check" == sql ]]; then
-        "${c[@]}" exec -T backend python manage.py seed_sweep
-        "${c[@]}" exec -T backend python manage.py shell < dev/measure.py
-      else
-        "${c[@]}" run --rm --no-deps -T mcp python - < dev/payload_check.py
-      fi
-    )
-  done
+  c=(docker compose -p "as-review-$$-$RANDOM-payload" -f docker-compose.yml)
+  trap '"${c[@]}" down --volumes --remove-orphans --rmi local' EXIT
+  "${c[@]}" up --build --wait --wait-timeout 90
+  "${c[@]}" run --rm --no-deps -T mcp python - < dev/payload_check.py
 )
 ```
 
 ### PostgreSQL 17.9
 
-[measure.py](measure.py) checks IDs, filters, counts and examples against
-the demo at its UTC anchor. Temporary indexed tables then hold 10,000 jobs,
+The original script checked IDs, filters, counts and examples against
+the demo at its UTC anchor. Temporary indexed tables then held 10,000 jobs,
 each with PENDING followed by COMPLETED or, for every thousandth job, FAILED.
-The script analyzes those tables and checks the returned IDs against the
+The script analyzed those tables and checked the returned IDs against the
 generated order. The report counted ten failures on ten jobs and returned
 the newest five with truncation.
 

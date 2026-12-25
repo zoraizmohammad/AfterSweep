@@ -344,18 +344,23 @@ or leave the filtered set.
 
 ### What changes at scale
 
-A signed keyset cursor lets PostgreSQL seek into the creation-order index.
-The query fetches one extra match to detect another page and skips a global
-count. On 10,000 synthetic jobs, a page of 50 after 9,000 jobs required 51
-latest-status index lookups. A sparse FAILED filter needed 10,010 lookups
-to return ten matches. A maintained current-state index could speed up sparse
-filters at the cost of extra work and consistency checks on writes.
+In the [optional benchmark](dev/performance.md) with one million synthetic
+jobs, a signed cursor fetched 50 jobs after 900,000 in 0.049 ms median
+PostgreSQL execution time. The first 50 took 0.046 ms on the same population.
+Chromium kept 25 rows visible by default and requested the handoff only once
+across six Next clicks.
 
-The handoff summarizes all jobs without sending them all to an agent. Its
-single statement still processes history before the cutoff. The job table
-loads a single page at a time. Previous reuses a saved cursor, so the browser
-keeps only the current rows and the starting cursors for visited pages.
-Neither UI performance nor million-job latency has been measured. See [plans and sizes](dev/review.md).
+Filtering by current FAILED can still scan every job. With ten current
+failures and only 100 historical candidates, a partial index plus candidate
+query cut median SQL time from 712 ms to 0.147 ms. With 20% currently
+failed it increased the time from 0.114 ms to 227 ms. We kept the simpler
+query. A transactional current-state index is worth investigating if sparse
+filters become a common workload.
+
+An exact handoff for that 20% population processed 2,000,060 events in
+1.21 seconds median SQL time despite returning five examples. These are warm,
+single-client local measurements. Run `UI=1 bash dev/benchmark.sh 10000`
+to start with a small disposable database.
 
 ## Inspect job history
 

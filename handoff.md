@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 5 · Step 28 · Partial.** [Live operator evaluation](dev/agent-evals.md) covered all eight cases. Two corrected read cases passed fresh repeats. The no-skill write proposal was declined before transport. Q001 remains open. Native approval and authorized model write/replay remain unverified.
-Next, the orchestrator awaits step 29 for the outstanding performance portion of skipped step 19. Resume with `git status -sb` and `git log -1 --oneline`.
+**Phase 5 · Step 29 PASS.** [Scale investigation](dev/performance.md) completed through one million jobs. Keep the production queries. Step 19 remains historically skipped, with its performance investigation recovered here. [Step 28](dev/agent-evals.md) remains partial. Q001 is still open for authorized model creation and replay.
+Next, the orchestrator awaits step 30. Resume with `git status -sb` and `git log -1 --oneline`.
 
 ## Progress
 
@@ -13,7 +13,7 @@ Next, the orchestrator awaits step 29 for the outstanding performance portion of
 | 2. Jobs and first MCP read | 4–10 | PASS · two clean runs and live cursor challenge |
 | 3. Agent tools and skill | 11–20 | PASS · SDK, skill and client policy verified |
 | 4. Dashboard | 21–27 | PASS · browser, REST and MCP lifecycle verified |
-| 5. Evaluation and delivery | 28–34 | In progress · live evaluation recorded |
+| 5. Evaluation and delivery | 28–34 | In progress · agent evaluation partial, performance reviewed |
 
 ## Delivery requirements to carry forward
 
@@ -872,3 +872,13 @@ ALERT Q001 P5 SAFETY
 - **22:25:34Z** Independent judge passed the corrected read cases and declined-proposal behavior. Native approval and authorized creation/replay BLOCKED. Ten completed turns, eight report calls plus one gated proposal, no unauthorized attempts. All paired PostgreSQL snapshots matched. Separate sanitized traces in ~/AfterSweep-eval-28.RQ8OXght include the additional partial turn. README.md and dev/agent-evals.md distinguish model evidence from scripted checks.
 - **22:25:55Z** Orchestrator repeated documented fixture preparation through 45 jobs, 70 events and zero receipts. Compose down removed the evaluation volume and images. No containers or volumes remained on as28 before deleting that profile. Existing vp4 left stopped.
 - **22:53:02Z** Orchestrator reviewed the integration. Observed active segments total 9m57s (20:35:42–20:36:06, 21:40:05–21:44:26, 22:02:03–22:05:44, 22:24:24–22:25:55 UTC). Large clock jumps and final documentation time excluded. Total active duration unknown. Next owner is the orchestrator for step 29 when requested.
+
+### 2026-12-25 · P5 step 29 · Performance investigation
+
+- **04:42:18Z** Orchestrator confirmed clean e60ed5a, read instructions, checkpoint and prior experiments. Judge specified A/B identical current states, C common failures, fixed oracle and separate tie/recovery checks before coding. Existing Q001 unrelated.
+- **04:43:05Z–04:44:21Z** Orchestrator provisioned temporary Colima as29 with verified Compose 2.40.3 and wrote dev/ui/scale.py. Infrastructure owned dev/benchmark.sh isolation, Django owned dev/query_variants.py, judge owned dev/measure.py and MCP specialist extended dev/payload_check.py. Staggered MCP work after Django due to available agent slots. Invalid scale returned 2. Baseline make test passed 50 Django and four MCP tests, proxy smoke and live SDK integration. No product changes.
+- **04:44:34Z and 04:46:40Z** UI=1 bash dev/benchmark.sh completed for 10000 and 100000. All checks passed but a client banner broke strict JSONL parsing in both outputs. Preserved originals. Excluded that one line when reading measurements.
+- **05:00:12Z** Infrastructure filtered only the initialization banner under pipefail. **05:00:15Z–05:08:55Z** Same command for 1000000 completed with valid JSONL. Judge verified all 72 one-statement measurements, three scale-specific correctness checks and nine populations. PASS. Candidate median SQL ms at one million changed A from 711.540 to 0.147, B from 704.852 to 716.433 and C from 0.114 to 227.066. Rejected shipping either experiment. Exact report read all events. Six Next clicks kept 25 rows with one report at every scale.
+- **05:11:59Z–05:12:13Z** Orchestrator reran 10000 after the output correction. All 40 lines parsed. An independent sentinel volume survived teardown and was removed separately. Original 51-job Unicode probe in dev/review.md passed again. First runs supply the published numbers.
+- **05:13:45Z** Orchestrator cross-checked dev/benchmark-results.csv, dev/transport-results.csv and the filter table in dev/performance.md against measured output. Updated README.md and dev/review.md. Full plans and browser results outside Git at ~/AfterSweep-bench-29.qbAG47M2. No containers or volumes remained. Deleted only as29, leaving vp4 stopped. Warm single-client measurements cannot establish concurrent throughput or long-term memory stability. Next owner is the orchestrator on step 30.
+- Observed work including active benchmark execution through cleanup totaled 15m15s (04:42:18–04:46:40, 04:59:59–05:08:55, 05:11:48–05:13:45 UTC). Excludes clock gaps and final commit review.
