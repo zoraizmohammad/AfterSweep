@@ -111,8 +111,12 @@ session storage is available. Discarding it or closing the tab can lose the
 ability to retry safely. A fresh request can create a duplicate.
 
 Use **Status** to record a change. Applying the same status again adds
-another event. The dashboard never retries a status change automatically.
-If the outcome is uncertain, check the refreshed list before acting again.
+another event. If confirmation is lost, choose **View history** in the
+warning for that job ID. Check the newest event IDs and UTC timestamps
+before submitting again, even if the displayed status hasn't changed or
+the row has left the filter. History cannot identify which user recorded
+a concurrent change. The dashboard never retries a status change or deletion
+automatically.
 The trash button asks you to confirm the job ID and name before permanently
 removing its history. Write confirmations stay separate from refresh errors.
 
@@ -246,7 +250,8 @@ database unchanged. The empty database stayed empty, and the seeded one
 retained eight jobs, 26 status events and zero creation receipts.
 
 The [live agent evaluation](dev/agent-evals.md) recorded eight cases and
-two fresh repeats. The skill now tells agents to distinguish global counts
+two corrective repeats. Reporting turns loaded the skill explicitly. Automatic
+skill selection remains untested. The skill now tells agents to distinguish global counts
 from a page and avoid suggesting a shared cause from timing alone. Both
 repeats passed. A separate no-skill agent proposed the requested creation
 and acknowledged the client's denial. Native approval and an approved

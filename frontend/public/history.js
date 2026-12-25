@@ -112,9 +112,9 @@ drawer.addEventListener("close", () => {
   (opener.isConnected ? opener : document.querySelector("#refresh")).focus();
 });
 
-export function bindHistory(button, jobId) {
+export function bindHistory(button, jobId, label) {
   button.title = "View status history";
-  button.setAttribute("aria-label", `View status history for job #${jobId} · ${button.textContent}`);
+  button.setAttribute("aria-label", label ?? `View status history for job #${jobId} · ${button.textContent}`);
   button.addEventListener("click", () => {
     opener = button;
     field("id").textContent = `#${jobId}`;

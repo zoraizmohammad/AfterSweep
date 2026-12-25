@@ -90,6 +90,7 @@ button:disabled { opacity: .55; cursor: default; }
   font-size: .875rem;
 }
 #feedback.error, #outcome.error { background: #fff0d3; color: #744303; }
+#outcome button { margin-top: .6rem; }
 #empty { padding: 4rem 1rem; text-align: center; color: var(--muted); }
 .panel { background: white; border: 1px solid #dcdfd8; border-radius: .85rem; }
 

@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 5 · Step 30 · Local progress review.** [Assignment matrix](dev/checkpoint.md). Two clean runs and the browser/SDK rehearsal passed. Submission evidence remains incomplete. Q001 stays open for the separate live model write. This step used an explicitly requested disposable SDK write.
-Next, the orchestrator awaits step 31. Resume with `git status -sb` and `git log -1 --oneline`. The exact progress ZIP test is reported separately after export.
+**Phase 5 · Step 31 PASS.** [Adversarial browser checks](dev/ui/review.md) verified direct history recovery for an uncertain status update even after the row leaves its filter. Q001 is unresolved. Native approval and live-model creation/replay remain unexecuted.
+Next, the orchestrator awaits step 32. No deployment or publication. Resume with `git status -sb` and `git log -1 --oneline`.
 
 ## Progress
 
@@ -13,7 +13,7 @@ Next, the orchestrator awaits step 31. Resume with `git status -sb` and `git log
 | 2. Jobs and first MCP read | 4–10 | PASS · two clean runs and live cursor challenge |
 | 3. Agent tools and skill | 11–20 | PASS · SDK, skill and client policy verified |
 | 4. Dashboard | 21–27 | PASS · browser, REST and MCP lifecycle verified |
-| 5. Evaluation and delivery | 28–34 | In progress · local rehearsal passed, delivery evidence pending |
+| 5. Evaluation and delivery | 28–34 | In progress · adversarial review passed, delivery evidence pending |
 
 ## Delivery requirements to carry forward
 
@@ -916,3 +916,15 @@ The local Codex session contains user requests, assistant replies and delegation
 - **05:20:24Z** Judge reported two issues in the independent analysis script. Empty receipt aggregates were null and fractional timestamp precision varied.
 - **05:20:24Z** Judge handled empty receipts and variable fractions, then independently reconciled six snapshots with the reports. Application PASS, delivery PARTIAL in dev/checkpoint.md. Orchestrator updated README.md with current coverage, recorded duration and evidence gaps. No production edits.
 - **05:20:32Z** Observed active duration through evidence review was 5m26s from 05:15:06Z, counting parallel work once. Final packaging and extraction verification follow the commit. Orchestrator reports those results separately.
+
+### 2026-12-25 · P5 step 31 · Adversarial review
+
+- **05:51:47Z** Orchestrator verified clean e78b97a against the previous review, read the brief and project evidence. Judge set acceptance before inspecting implementation, adding hostile duplicate labels and another writer changing the hidden job. Infrastructure and Django reviewed proxy isolation, status ordering and receipts in parallel. MCP and frontend took the next available slots.
+- **05:52:45Z** Orchestrator checked intervening user messages and Q001 history. No explicit authorization. MCP specialist confirmed the earlier SDK exercise was separate. No live-model write or replay ran. dev/agent-evals.md retains failures 2 and 7, both corrections and the case 4 timeout. Explicit skill loading was evaluated. Automatic selection remains untested.
+- **05:53:09Z** Judge ran 15 Django receipt, database error and history tests in the disposable backend. All passed. **05:53:38Z** Orchestrator used real Chromium on a separate as31cursor installation. Conflicting key returned 409, deleted replay 410 and deleted history 404. A concurrent PATCH preserved 25 visible events until explicit reload. After Compose replaced Django, history rejected the obsolete cursor and reloaded all 29 distinct events. The list recovered from 400 with one first-page GET and reached the three remaining jobs on Next.
+- **05:53:50Z · Failure** Judge's new dev/ui/test_ui.py case failed on the reviewed dashboard. make test-ui exited 2. After setup, one repeated FAILED request for #63 committed event #86. Playwright dropped the HTTP 200. The refreshed list still said Failed and the warning offered no history action.
+- **05:54:19Z · Correction** Frontend specialist changed frontend/public/actions.js, app.js, history.js and styles.css. Only an ambiguous PATCH supplies the selected ID to a new button in the focused outcome. It opens the existing drawer independently of the filtered rows. No changes to request dispatch, creation keys or DELETE behavior.
+- **05:54:38Z** Judge reran make test-ui successfully. The same check added only #86. A lost RUNNING response added #87 and removed the row. Keyboard access and focus restoration worked at 360 px. The drawer reflected a later concurrent completion. Lost DELETE sent one request. Orchestrator independently compared backend logs, PostgreSQL, REST, SDK and dashboard for duplicate Unicode labels at 375 px. Each submission reached Django once. Job #31 gained #62 FAILED then #63 RUNNING. Thirty historical failures across three jobs remained while current failures fell from two to one.
+- **05:54:51Z** Judge's make test passed 50 Django tests, four MCP handler tests, 11 SDK initializations, migration drift and proxy checks. Eight offline notification tests passed. Frontend specialist also checked the unavailable-refresh path at 320 px. Judge recorded PASS in dev/ui/review.md. Orchestrator updated README.md. Logs and probes are outside Git in /tmp/as31.6Ggavpn6.
+- **05:55:19Z** Only default Docker networks remained, with no volumes or containers. Removed the dedicated as31 profile. Existing vp4 stayed stopped. Browser evidence covers Chromium. Matching concurrent events cannot prove caller identity. Remaining delivery work includes transcript privacy review, reviewer links, access verification and reporting incomplete historical time. The orchestrator awaits the next prompt.
+- **05:55:43Z** Active work through staged review was 3m56s from 05:51:47Z, counting parallel work once.

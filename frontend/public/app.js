@@ -142,10 +142,19 @@ async function loadPage(target = cursors, afterWrite = false) {
 
 // Keep the write result independent of the GET. A failed refresh must never
 // make a confirmed change look like a failed submission.
-function reconcile({ message, uncertain, createdStatus }) {
+function reconcile({ message, uncertain, createdStatus, historyJobId }) {
   const filter = document.querySelector("[name=status]:checked").value;
   const outside = createdStatus && filter && filter !== createdStatus;
   outcome.textContent = message + (outside ? " Outside the current filter." : "");
+  if (historyJobId) {
+    // A status change can remove the row from the active filter.
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "View history";
+    button.setAttribute("aria-haspopup", "dialog");
+    bindHistory(button, historyJobId, `View history for job #${historyJobId}`);
+    outcome.append(button);
+  }
   outcome.classList.toggle("error", Boolean(uncertain));
   outcome.hidden = false;
   outcome.tabIndex = -1;

@@ -125,8 +125,14 @@ async function updateJob(dialog) {
     return;
   }
   if (status === 404) return { uncertain: true, message: `Job #${id} no longer exists.` };
-  const action = deleting ? "Deletion" : `Change to ${labels[data.status_type]}`;
-  return { uncertain: true, message: `${action} for job #${id} is uncertain. Check the refreshed list before trying again.` };
+  if (deleting) {
+    return { uncertain: true, message: `Deletion for job #${id} is uncertain. Check the refreshed list before trying again.` };
+  }
+  return {
+    uncertain: true,
+    historyJobId: id,
+    message: `The change to ${labels[data.status_type]} for job #${id} may have been recorded. Check its history before deciding whether to submit again.`,
+  };
 }
 
 export function setupActions(onResult, statuses) {
