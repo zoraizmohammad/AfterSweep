@@ -1,5 +1,10 @@
 # AfterSweep
 
+[Explore the interactive demo](https://aftersweep.vercel.app/) · Read-only, recorded sample data.
+Compare the two jobs named `wing-mesh-17`, then select **After** to see what changed.
+For live writes and MCP tools, run `make up` and `make seed` locally and open
+[the dashboard](http://127.0.0.1:8080). [How the demo is recorded and published](demo/README.md).
+
 > Across all jobs retained on this installation, which failed in the last 24 hours and still need attention?
 
 Django records job changes in PostgreSQL. A separate

@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 5 · Step 31 PASS.** [Adversarial browser checks](dev/ui/review.md) verified direct history recovery for an uncertain status update even after the row leaves its filter. Q001 is unresolved. Native approval and live-model creation/replay remain unexecuted.
-Next, the orchestrator awaits step 32. No deployment or publication. Resume with `git status -sb` and `git log -1 --oneline`.
+**Phase 5 · Step 32 PASS.** [Public demo](https://aftersweep.vercel.app/) verified anonymously on desktop and mobile Chromium. Static content from b55577a. Local Docker stack remains private. Q001 remains unresolved, with live-model write and replay untested.
+Next, the orchestrator awaits step 33. Resume with `git status -sb` and `git log -2 --oneline`. Review delivery evidence and permissions before submission.
 
 ## Progress
 
@@ -13,7 +13,7 @@ Next, the orchestrator awaits step 32. No deployment or publication. Resume with
 | 2. Jobs and first MCP read | 4–10 | PASS · two clean runs and live cursor challenge |
 | 3. Agent tools and skill | 11–20 | PASS · SDK, skill and client policy verified |
 | 4. Dashboard | 21–27 | PASS · browser, REST and MCP lifecycle verified |
-| 5. Evaluation and delivery | 28–34 | In progress · adversarial review passed, delivery evidence pending |
+| 5. Evaluation and delivery | 28–34 | In progress · public demo verified, delivery evidence pending |
 
 ## Delivery requirements to carry forward
 
@@ -928,3 +928,15 @@ The local Codex session contains user requests, assistant replies and delegation
 - **05:54:51Z** Judge's make test passed 50 Django tests, four MCP handler tests, 11 SDK initializations, migration drift and proxy checks. Eight offline notification tests passed. Frontend specialist also checked the unavailable-refresh path at 320 px. Judge recorded PASS in dev/ui/review.md. Orchestrator updated README.md. Logs and probes are outside Git in /tmp/as31.6Ggavpn6.
 - **05:55:19Z** Only default Docker networks remained, with no volumes or containers. Removed the dedicated as31 profile. Existing vp4 stayed stopped. Browser evidence covers Chromium. Matching concurrent events cannot prove caller identity. Remaining delivery work includes transcript privacy review, reviewer links, access verification and reporting incomplete historical time. The orchestrator awaits the next prompt.
 - **05:55:43Z** Active work through staged review was 3m56s from 05:51:47Z, counting parallel work once.
+
+### 2026-12-25 · P5 step 32 · Recorded public demonstration
+
+- **05:56:20Z** Orchestrator checked the clean tree at 6356486. The amendment authorized free static hosting only. The original ChatGPT site was readable and remains unchanged. Optional reference ZIP unavailable. Judge defined acceptance first, including switching snapshots under the Failed filter. Ordinary role tasks ran in parallel and reused slots as available. Infrastructure checked authenticated Vercel Hobby eligibility and prepared demo/stage.sh. Frontend owned the recorded dashboard. Django owned generation and CSV extraction. MCP owned SDK capture, tool explanations and evaluation fidelity. Orchestrator integrated the engineering view and deployment.
+- **05:58:15Z** Isolated as32 Docker profile, `make test` passed 50 Django and four handler tests, proxy smoke and 11 SDK initializations. **05:58:47Z** `EVIDENCE_DIR=… bash demo/generate.sh` completed. Judge compared raw PostgreSQL rows with demo/public/data.json. Eight jobs, 26 then 27 events. Job #2 changed to RUNNING. Recent open failures fell from two to one and total current failures from three to two. Five failure events across four jobs persisted. Both SDK reads agreed with REST. Judge matched 12 CSV rows and the evaluation record, including two corrections, timeout and blocked proposal.
+- **06:00:20Z** `make test-ui` passed including both lost PATCH responses. No containers or volumes remained. The dedicated profile was later removed. The unrelated stopped profile remained untouched.
+- **By 06:00:30Z · Check failure** Judge's initial reload check flagged HTTP 304 for cached CSS. First failure time unknown.
+- **06:00:30Z · Correction** Judge allowed conditional reuse while retaining fresh HTTP 200 and byte equality checks in dev/demo_check.py. Local Playwright passed and passed again at 06:01:12Z after final copy edits.
+- **06:01:40Z** Vercel created production deployment dpl_ESb1ytherLf6TwKFkg6pcfYj8DDd at https://aftersweep.vercel.app/ from b55577a. Orchestrator reviewed `bash demo/stage.sh` output with diff and find, confirmed the project name was unused and ran `vercel deploy --prebuilt --prod --project aftersweep --create-if-missing` in a separate temporary directory. No preview, paid services or Git push. Vercel inspect and deployment file inventory confirmed production READY, ten assets (67,174 bytes) plus build metadata only.
+- **06:02:06Z · Independent PASS** Judge ran dev/demo_check.py against production in fresh anonymous Chromium contexts at 1440×960 and 390×844. Both snapshots, duplicate histories, filter challenge, reset, reload, navigation, charts and recorded tools matched. All assets byte-identical. Only static GETs, no console errors or overflow. Eight private/API paths returned 404. Six screenshots stored outside Git in ~/AfterSweep-demo-review-32/. Physical devices and other browser engines untested. Hobby limits can interrupt access.
+- **06:02:49Z** Orchestrator updated README.md and demo/README.md with public and live paths, reproduction, hosting constraints and redeployment. Delivery still needs final link, private evidence and access review. Await step 33.
+- **06:03:18Z** Active time through staged review was 6m58s, counting parallel work once.
