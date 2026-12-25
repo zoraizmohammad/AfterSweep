@@ -1,0 +1,36 @@
+#explorer { --pad: clamp(1rem, 2.1vw, 1.55rem); }
+#explorer p { font-size: .93rem; color: var(--muted); margin-top: .65rem; }
+.tool-intro { max-width: 88ch; }
+.tool-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: .25rem; padding: .35rem; margin: 1.4rem 0 .8rem; }
+.tool-picker button { text-align: left; padding: .7rem 1rem; border-radius: .6rem; }
+.tool-picker small { display: block; font-weight: 600; color: var(--muted); }
+.tool-picker code { font: 600 .91rem var(--mono); }
+.tool-picker button:hover, .receipt-nav button:enabled:hover { background: var(--paper); }
+.tool-picker button[aria-pressed=true] { color: var(--teal); background: #e3f3ed; }
+.tool-example, .receipt-content { display: grid; grid-template-columns: 2fr 3fr; gap: var(--pad); padding: var(--pad); }
+.tool-copy label { display: grid; gap: .35rem; font-weight: 600; font-size: .87rem; margin-top: 1.4rem; }
+#recording-state, .receipt-nav button {
+  color: var(--teal); border: 1px solid #bdceca; border-radius: .45rem;
+  background: white; padding: .6rem; font: inherit;
+}
+.tool-payload { min-width: 0; }
+.tool-payload details + details { margin-top: .65rem; border-top: 1px solid var(--line); padding-top: .65rem; }
+.tool-payload summary { font-size: .9rem; font-weight: 600; color: var(--teal); cursor: pointer; padding: .35rem 0; }
+#explorer pre {
+  font: .82rem/1.5 var(--mono); border-radius: .45rem; margin: .3rem 0 0;
+  white-space: pre-wrap; overflow-wrap: anywhere; background: #172c29; color: #def5ee; padding: .85rem;
+}
+.tool-payload pre { max-height: 16rem; overflow: auto; }
+.tool-receipt { margin-top: 1.7rem; padding: var(--pad); }
+.receipt-nav { display: flex; gap: .75rem; align-items: center; margin-block: 1rem; font-size: .86rem; font-weight: 600; }
+.receipt-nav button:disabled { cursor: default; color: var(--muted); background: var(--paper); }
+#receipt-step { font-family: var(--mono); }
+.receipt-content { padding: 1rem 0 0; border-top: 1px solid var(--line); }
+#explorer #receipt-json { margin: 0; min-width: 0; }
+@media (max-width: 760px) {
+  .tool-picker, .tool-example, .receipt-content { grid-template-columns: minmax(0, 1fr); }
+  .tool-picker button { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .35rem; padding: .7rem; }
+  .tool-picker small { order: 1; font-size: .73rem; }
+  .tool-picker code { font-size: .8rem; }
+  .receipt-nav { flex-wrap: wrap; }
+}

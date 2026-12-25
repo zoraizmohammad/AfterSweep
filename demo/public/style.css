@@ -25,8 +25,8 @@ a { color: var(--teal); }
 .wrap { width: min(92%, 1160px); margin-inline: auto; }
 .surface { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
 .masthead { border-bottom: 1px solid var(--line); background: white; }
-.masthead .wrap, .brand, .recording, .masthead nav, .demo-head, .switches, .switch,
-.brief-foot, .brief-window, .jobs-head, .filters, .dialog-head, #inspect, #reset {
+.masthead .wrap, .brand, .recording, .masthead nav, .demo-head, .switches,
+.brief-foot, .brief-window, .jobs-head, .filters, .dialog-head, .action, .dialog-actions, .guide-head, .row-actions, #pagination {
   display: flex;
   align-items: center;
   gap: .65rem;
@@ -57,19 +57,22 @@ main.wrap { padding-block: clamp(1.4rem, 3vw, 2.25rem) 2rem; }
 .disclaimer { border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; padding: 1.2rem 0 2rem; }
 .demo-head { margin-bottom: 1.25rem; }
 .demo-head p, .dialog-note { color: var(--muted); font-size: .88rem; margin-top: .35rem; }
-.switch, .filters { padding: .24rem; background: #e8ece8; border-radius: .62rem; gap: .1rem; }
-.switch button, #reset, #inspect, .filters span, #compare button {
+.filters { padding: .24rem; background: #e8ece8; border-radius: .62rem; gap: .1rem; }
+.action, .filters span, #compare button, #twins button {
   padding: .52rem 1rem;
   font-size: .86rem;
   font-weight: 600;
   color: var(--muted);
   border-radius: .45rem;
 }
-.switch button[aria-pressed=true] { color: white; background: var(--teal); }
-.switch button[aria-pressed=false]:hover, #reset:hover, .filters label:hover span { color: var(--teal); background: #f8fbfa; }
-#inspect, #compare button, #reset { background: white; border: 1px solid #ccd7d3; flex-shrink: 0; gap: .45rem; }
-#inspect, #compare button { color: var(--teal); }
-#inspect:hover, #reset:hover, #compare button:hover { border-color: var(--teal); }
+.action, #compare button, #twins button { background: white; border: 1px solid #c3d3ce; color: var(--teal); flex-shrink: 0; gap: .45rem; }
+.action:hover, #compare button:hover, #twins button:hover { border-color: var(--teal); }
+.action:disabled { opacity: .55; cursor: default; }
+.action.primary { background: var(--teal); border-color: var(--teal); color: white; }
+.action.primary:hover { background: #07584f; }
+.action.danger { background: var(--red); border-color: var(--red); color: white; }
+.filters label:hover span { color: var(--teal); background: #f8fbfa; }
+.scope { color: var(--muted); font: .8rem system-ui, sans-serif; }
 .brief { --pad: clamp(1rem, 2.2vw, 1.7rem); }
 .brief-window { margin: 1.25rem var(--pad) 0; color: var(--teal); font: 550 .83rem var(--mono); }
 #demo .brief-window svg { width: 1.4rem; height: 1.4rem; }
@@ -134,15 +137,28 @@ main.wrap { padding-block: clamp(1.4rem, 3vw, 2.25rem) 2rem; }
 .job-table th { font-size: .76rem; color: var(--muted); font-weight: 590; }
 .job-table td, .job-table th { padding: .9rem .82rem; }
 .job-table td { border-top: 1px solid var(--line); }
-.job-table td:first-child { width: 31%; }
+.job-table td:first-child { width: 26%; }
 .name { text-align: left; }
 .status { color: var(--tone); background: var(--tint); border-radius: 1rem; display: inline-block; white-space: nowrap; font-size: .77rem; font-weight: 640; padding: .23rem .58rem; }
 .job-table td:last-child button { color: var(--teal); white-space: nowrap; font-size: .83rem; font-weight: 600; }
 .job-table td:last-child button:hover { text-decoration: underline; }
 .changed { background: #eff9f5; box-shadow: inset 3px 0 var(--teal); }
-.change-tag { font-size: .74rem; margin-left: .6rem; font-weight: 560; }
-.duplicate { font-size: .89rem; color: var(--muted); margin: 1rem .3rem 0; }
-#twins button { font-family: var(--mono); }
+#twins { display: inline-flex; }
+#twins button { font-family: var(--mono); margin: .15rem .25rem; }
+#guide { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; }
+.guide-head { justify-content: space-between; }
+#guide-close { color: var(--teal); text-decoration: underline; flex-shrink: 0; padding-block: .4rem; }
+#guide-run { justify-self: start; }
+#guide-result:empty { display: none; }
+#feedback:not(:empty), #empty { color: var(--muted); font-size: .9rem; margin-top: 1rem; }
+#pagination { justify-content: center; margin-top: 1rem; font-size: .85rem; }
+.row-actions { gap: 1rem; }
+.row-actions button { padding-block: .4rem; }
+#rows .delete-job, #name-error { color: var(--red); }
+.selected-job { overflow-wrap: anywhere; margin-top: .7rem; }
+.dialog-actions { justify-content: flex-end; margin-top: 1.6rem; }
+dialog label { display: block; margin: 1.15rem 0 .35rem; font-size: .9rem; font-weight: 620; }
+dialog input, dialog select { width: 100%; font: inherit; color: inherit; background: white; padding: .55rem .7rem; border: 1px solid #859a94; border-radius: .45rem; }
 dialog {
   color: var(--ink);
   border: 0;
@@ -164,14 +180,9 @@ dialog::backdrop { background: #13262366; }
 #history-events strong { color: var(--tone); font-size: .93rem; }
 #history-events span { margin-left: .75rem; font: .77rem var(--mono); color: var(--muted); }
 #history-events time { display: block; margin-top: .25rem; }
-#mcp { width: min(92%, 47rem); }
-#mcp .switch { margin-top: 1rem; flex-wrap: wrap; }
-#mcp .switch button { flex-grow: 1; font: 600 .81rem var(--mono); }
-#mcp pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .81rem/1.55 var(--mono); max-height: 52dvh; overflow: auto; background: #172c29; color: #def5ee; padding: 1rem; border-radius: .6rem; margin-bottom: 0; }
-
 @media (max-width: 1050px) {
   .brief-body { grid-template-columns: 1fr 1fr; }
-  .job-table td:first-child { width: 25%; }
+  .job-table td:first-child { width: 22%; }
   .job-table td, .job-table th { padding: .8rem .55rem; }
   .job-table time { font-size: .74rem; }
 }
@@ -187,6 +198,7 @@ dialog::backdrop { background: #13262366; }
   #rows td:nth-child(4)::before, #rows td:nth-child(5)::before { color: var(--muted); content: "Created"; display: inline-block; font-size: .76rem; min-width: 4rem; }
   #rows td:nth-child(5)::before { content: "Updated"; }
   #rows td:last-child { grid-area: 3 / 2 / 5; }
+  .row-actions { flex-direction: column; align-items: end; gap: .15rem; }
 }
 @media (max-width: 810px) {
   .masthead .wrap { flex-wrap: wrap; padding-top: .85rem; }
@@ -200,16 +212,17 @@ dialog::backdrop { background: #13262366; }
 @media (max-width: 540px) {
   .brand { font-size: 1.12rem; gap: .32rem; }
   .brand img { width: 1.8rem; }
-  .recording { font-size: .74rem; }
+  .recording { font-size: .73rem; }
   .masthead a { font-size: .78rem; text-align: center; text-wrap: balance; }
-  .masthead nav { align-items: stretch; }
+  .masthead nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+  .masthead a { padding: .55rem .1rem; font-size: .84rem; }
   .switches { width: 100%; justify-content: space-between; }
   .filters { width: 100%; gap: 0; }
   .filters label { flex: 1 auto; }
   .filters span { padding: .56rem .15rem; font-size: clamp(.67rem, 3.1vw, .8rem); }
   .demo-head p { font-size: .8rem; }
   .demo-head { gap: .9rem; margin-bottom: 1rem; }
-  .brief-window { font-size: .73rem; margin-top: 1rem; }
+  .brief-window { font-size: .73rem; margin-top: 1rem; flex-wrap: wrap; }
   #window { display: grid; grid-template-columns: auto auto; align-items: center; gap: .2rem .6rem; }
   #window time { font-size: inherit; }
   .brief-body { margin: .8rem var(--pad) 1rem; }
@@ -218,6 +231,15 @@ dialog::backdrop { background: #13262366; }
   #brief-examples button { grid-template-columns: 2.4rem minmax(0, 1fr) auto; }
   .job-table time { font-size: .7rem; }
   #rows td:nth-child(4)::before, #rows td:nth-child(5)::before { display: block; }
+  .job-table td:last-child button { font-size: .78rem; }
+  .action { padding-inline: .78rem; }
+  .guide-head { align-items: flex-start; }
+  .scope { font-size: .74rem; }
   .brief-foot { font-size: .83rem; }
   dialog { padding: 1.1rem; }
+}
+@media (max-width: 355px) {
+  #rows td:last-child { grid-area: auto / 1 / -1; }
+  .row-actions { flex-direction: row; gap: 1.4rem; }
+  .action { padding-inline: .58rem; }
 }

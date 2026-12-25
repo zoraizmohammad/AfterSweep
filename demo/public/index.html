@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Investigate a recorded overnight simulation sweep, inspect job histories and see how AfterSweep reports failures to agents.">
-  <title>Interactive demo · AfterSweep</title>
+  <title>Dashboard · AfterSweep</title>
   <link rel="icon" href="./mark.svg">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./tools.css">
   <link rel="stylesheet" href="./engineering.css">
   <link rel="stylesheet" href="./evaluation.css">
   <script type="module" src="./demo.js"></script>
@@ -17,13 +18,14 @@
     <div class="wrap">
       <div class="brand"><img src="./mark.svg" width="36" height="32" alt="">AfterSweep</div>
       <nav aria-label="Explore AfterSweep">
-        <a href="#demo" aria-current="page">Interactive demo</a>
-        <a href="#engineering">Engineering decisions</a>
+        <a href="#demo" aria-current="page">Dashboard</a>
+        <a href="#explorer">MCP Explorer</a>
+        <a href="#engineering">Performance</a>
         <a href="#evaluation">Agent evaluation</a>
       </nav>
       <span class="recording">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 12h18M7 8h1M7 16h1"/></svg>
-        Recorded sample
+        Browser sandbox
       </span>
     </div>
   </header>
@@ -33,28 +35,29 @@
       <div class="demo-head">
         <div>
           <h1>Morning handoff</h1>
-          <p>All retained jobs · Rolling 24 hours · UTC</p>
+          <p>Recorded sample data. Changes stay in this tab until reset or refresh.</p>
         </div>
         <div class="switches">
-          <div class="switch" role="group" aria-label="Recorded snapshot">
-            <button aria-pressed="true" data-snapshot="before">Before</button>
-            <button aria-pressed="false" data-snapshot="after">After</button>
-          </div>
-          <button id="reset">
+          <button id="reset" class="action">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg>
-            Reset
+            Reset demo
+          </button>
+          <button id="new-job" class="action primary" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+            New job
           </button>
         </div>
       </div>
-      <section class="brief surface" aria-label="Recorded failure report">
+      <section class="brief surface" aria-label="Rolling 24-hour failure report">
         <div class="brief-window">
           <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M2 17h24M7 21h14M7 17a7 7 0 0 1 14 0M14 3v3M4 7l2 2M24 7l-2 2"/></svg>
           <span id="window"></span>
+          <span class="scope">UTC · Last 24 hours · All retained jobs</span>
         </div>
         <div class="brief-body">
           <div>
             <h2 id="lead" aria-live="polite"></h2>
-            <p class="counts"><strong id="brief-events"></strong> failure events across <strong id="brief-affected"></strong> distinct jobs</p>
+            <p class="counts"><strong id="brief-events"></strong><span id="event-label"> failure events across </span><strong id="brief-affected"></strong><span id="affected-label"> distinct jobs</span></p>
             <div class="strip" aria-hidden="true"></div>
             <div class="legend"></div>
             <p class="older"><strong id="brief-total"></strong> currently failed overall<span id="older"></span></p>
@@ -64,32 +67,46 @@
             <div id="brief-examples"></div>
           </div>
         </div>
-        <div class="brief-foot">
-          <p id="change"></p>
-          <button id="inspect" aria-haspopup="dialog">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>
-            Recorded MCP results
-          </button>
+        <div class="brief-foot" id="intro">
+          <p><strong>Which jobs failed overnight, and which still need attention?</strong> Compare two jobs in 45 seconds.</p>
+          <button id="start-guide" class="action" aria-controls="guide">Start guide <span aria-hidden="true">→</span></button>
         </div>
+        <section id="guide" class="brief-foot" aria-label="Guided investigation" hidden>
+          <div class="guide-head">
+            <h3>Same name, different outcomes</h3>
+            <button id="guide-close">Close guide</button>
+          </div>
+          <p id="guide-summary"></p>
+          <p id="guide-compare">Compare <bdi id="twin-name"></bdi> histories <span id="twins"></span></p>
+          <p id="guide-result" aria-live="polite"></p>
+          <button id="guide-run" class="action primary"></button>
+        </section>
       </section>
+      <p role="status" id="feedback" tabindex="-1"></p>
       <div class="jobs-head">
         <h2>Jobs <span id="job-count"></span></h2>
         <div class="filters" role="radiogroup" aria-label="Filter by current status"></div>
       </div>
       <div class="surface job-table">
-        <table aria-label="Recorded jobs, newest first">
+        <table aria-label="Sample jobs, newest first">
           <thead>
-            <tr><th>Job name</th><th>Job ID</th><th>Current status</th><th aria-sort="descending">Created · UTC ↓</th><th>Updated · UTC</th><th>History</th></tr>
+            <tr><th>Job name · View history</th><th>Job ID</th><th>Current status</th><th aria-sort="descending">Created · UTC ↓</th><th>Updated · UTC</th><th>Actions</th></tr>
           </thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
-      <p class="duplicate">Same name, different histories. Compare <bdi id="twin-name"></bdi> <span id="twins"></span></p>
+      <p id="empty" hidden></p>
+      <nav id="pagination" aria-label="Pages of jobs" hidden>
+        <button class="action" id="previous">Previous</button>
+        <span id="page" aria-live="polite"></span>
+        <button class="action" id="next">Next</button>
+      </nav>
     </section>
+    <section id="explorer" hidden></section>
     <section id="engineering" hidden></section>
     <section id="evaluation" hidden></section>
   </main>
-  <footer class="wrap disclaimer">Read-only demo · These snapshots record status changes. AfterSweep does not run simulations.</footer>
+  <footer class="wrap disclaimer">Browser sandbox · Each edit advances the sample clock by one second. The full Docker application uses Django, PostgreSQL and an MCP server. AfterSweep records statuses and does not run simulations.</footer>
 
   <dialog id="history" aria-labelledby="history-name history-id">
     <div class="dialog-head">
@@ -101,17 +118,43 @@
     <ol id="history-events"></ol>
     <div id="compare"></div>
   </dialog>
-  <dialog id="mcp" aria-labelledby="mcp-title">
-    <div class="dialog-head">
-      <strong id="mcp-title">Recorded MCP results</strong>
-      <button class="close" autofocus aria-label="Close results">×</button>
-    </div>
-    <p class="dialog-note" id="mcp-caption"></p>
-    <div class="switch" role="group" aria-label="Read tool">
-      <button data-tool="get_morning_handoff">get_morning_handoff</button>
-      <button data-tool="list_jobs">list_jobs</button>
-    </div>
-    <pre id="mcp-output" tabindex="0" aria-label="Recorded structured output"></pre>
+  <dialog id="create-dialog" aria-labelledby="create-title">
+    <form autocomplete="off">
+      <h2 id="create-title">New job</h2>
+      <p class="dialog-note">Creates one pending record in this tab.</p>
+      <label for="job-name">Job name</label>
+      <input id="job-name" autofocus aria-describedby="name-count name-error">
+      <p class="dialog-note" id="name-count"></p>
+      <p role="alert" id="name-error"></p>
+      <div class="dialog-actions">
+        <button class="action" type="button">Cancel</button>
+        <button class="action primary">Create job</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="status-dialog" aria-labelledby="status-title" aria-describedby="status-job status-note">
+    <form>
+      <h2 id="status-title">Change status</h2>
+      <p class="selected-job" id="status-job"></p>
+      <p class="dialog-note" id="status-note">Each change records a new event, even if the status stays the same.</p>
+      <label for="new-status">New status</label>
+      <select id="new-status" autofocus></select>
+      <div class="dialog-actions">
+        <button class="action" type="button">Cancel</button>
+        <button class="action primary">Apply status</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-job delete-note">
+    <form>
+      <h2 id="delete-title">Delete job?</h2>
+      <p class="selected-job" id="delete-job"></p>
+      <p class="dialog-note" id="delete-note">This removes the job and its entire history from this tab.</p>
+      <div class="dialog-actions">
+        <button class="action" type="button" autofocus>Cancel</button>
+        <button class="action danger">Delete job</button>
+      </div>
+    </form>
   </dialog>
 </body>
 </html>

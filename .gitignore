@@ -17,6 +17,7 @@ staticfiles/
 # Frontend
 node_modules/
 dist/
+.vercel/
 
 # Coverage and browser test reports
 .coverage

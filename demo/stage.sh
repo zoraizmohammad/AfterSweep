@@ -3,7 +3,7 @@
 set -euo pipefail
 cd -P "$(dirname "$0")"
 files=(index.html demo.js style.css mark.svg engineering.js engineering.css
-       tools.js evaluation.js evaluation.css data.json)
+       tools.js tools.css sandbox.js evaluation.js evaluation.css data.json)
 
 [[ -d public && ! -L public ]] || { echo 'Expected a real public directory.' >&2; exit 1; }
 shopt -s nullglob dotglob

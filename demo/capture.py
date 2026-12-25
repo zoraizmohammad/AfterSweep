@@ -11,24 +11,46 @@ import httpx
 import recorded
 
 
-def benchmarks():
+def measurements(name, labels, metrics):
+    """Publish only approved dimensions and numeric measurements from the local runs."""
     rows = []
-    with open("/tmp/benchmark-results.csv", newline="") as source:
+    with open(f"/tmp/{name}-results.csv", newline="") as source:
         for row in csv.DictReader(source):
-            if row["jobs"] != "1000000" or row["operation"] not in ("failed", "handoff"):
-                continue
-            del row["final_plan_rows_per_loop_x_loops"]
-            values = {k: v if k in ("set", "operation", "variant") else json.loads(v)
-                      for k, v in row.items()}
-            assert values["SQL"] == 1
-            for layer in ("db", "wall"):
-                low, mid, high = (values[f"{layer}_{s}_ms"] for s in ("min", "median", "max"))
-                assert 0 < low <= mid <= high
+            values = {key: row[key] for key in labels}
+            values["jobs"] = int(row["jobs"])
+            for key in metrics:
+                if row[key]:
+                    value = json.loads(row[key])
+                    assert type(value) in (int, float) and value > 0
+                    if key.replace("_median", "_min") in row and "_median" in key:
+                        assert float(row[key.replace("_median", "_min")]) <= value <= float(
+                            row[key.replace("_median", "_max")])
+                    values[key] = value
             rows.append(values)
-    expected = {("failed", v) for v in ("baseline", "index", "candidate")} | {("handoff", "baseline")}
-    assert len(rows) == 12
-    for group in "ABC":
-        assert {(r["operation"], r["variant"]) for r in rows if r["set"] == group} == expected
+    return rows
+
+
+def benchmarks():
+    rows = measurements("benchmark", ("set", "operation", "variant"),
+                        ("db_median_ms", "wall_median_ms", "compact_bytes"))
+    expected = {(op, "baseline") for op in ("page25", "page50", "deep50", "history", "handoff", "failed")}
+    expected.update({("failed", "index"), ("failed", "candidate")})
+    assert len(rows) == 72
+    for size in (10000, 100000, 1000000):
+        for group in "ABC":
+            assert {(r["operation"], r["variant"]) for r in rows
+                    if r["set"] == group and r["jobs"] == size} == expected
+    return rows
+
+
+def transport():
+    rows = measurements("transport", ("operation", "interface"),
+                        ("request_median_ms", "bytes_median", "compact_bytes_median", "sdk_encode_median_ms"))
+    expected = {(op, iface) for op in ("page25", "page50", "handoff") for iface in ("REST", "SDK")}
+    expected.add(("history", "REST"))
+    assert len(rows) == 21
+    for size in (10000, 100000, 1000000):
+        assert {(r["operation"], r["interface"]) for r in rows if r["jobs"] == size} == expected
     return rows
 
 
@@ -72,7 +94,10 @@ async def main(pk):
         report = state["report"]
         assert report["failure_events"] == 5 and report["affected_jobs"] == 4
         assert report["affected_now"]["FAILED"] == recent and report["current"]["FAILED"] == total
-    print(json.dumps(dict(before=before, after=after, benchmarks=benchmarks(), changedId=pk),
+    with redirect_stdout(sys.stderr):
+        explorer = await recorded.explorer()
+    print(json.dumps(dict(before=before, after=after, changedId=pk, explorer=explorer,
+                          benchmarks=benchmarks(), transport=transport()),
                      ensure_ascii=False, indent=2))
 
 

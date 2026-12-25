@@ -1,3 +1,5 @@
+import { sandbox } from "./sandbox.js";
+import { renderTools } from "./tools.js";
 import { renderEngineering } from "./engineering.js";
 import { renderEvaluation } from "./evaluation.js";
 
@@ -31,27 +33,30 @@ function navigate() {
 function dashboard(data) {
   const changed = data.before.jobs.find(job => job.id === data.changedId);
   const twins = data.before.jobs.filter(job => job.name === changed.name);
-  let snapshot = "before";
+  let store = sandbox(data.before);
+  const find = id => store.sample.jobs.find(job => job.id === id);
+  const pageSize = 8;
+  let page = 0;
   let filter = "";
   const history = byId("history");
-  const mcp = byId("mcp");
+  history.querySelector(".close").onclick = () => history.close();
 
   function showHistory(id) {
-    const job = data[snapshot].jobs.find(item => item.id === id);
+    const job = find(id);
     byId("history-id").textContent = "#" + id;
     byId("history-name").textContent = job.name;
-    byId("history-state").textContent = (snapshot === "before" ? "Before" : "After") +
-      " · " + states[job.current_status] + " · Newest event first · UTC";
+    byId("history-state").textContent = states[job.current_status] + " · Newest event first · UTC";
     const list = byId("history-events");
     list.replaceChildren();
-    for (const event of data[snapshot].histories[id]) {
+    for (const event of store.sample.histories[id]) {
       const row = create("li");
       row.dataset.id = event.id;
       row.dataset.state = event.status_type;
       row.append(create("strong", states[event.status_type]), create("span", "Event #" + event.id), utc(event.timestamp));
       list.append(row);
     }
-    const other = twins.find(item => item.id !== id && item.name === job.name);
+    const sameName = item => item.id !== id && item.name === job.name;
+    const other = twins.find(item => sameName(item) && find(item.id)) || store.sample.jobs.find(sameName);
     const compare = byId("compare");
     compare.replaceChildren();
     if (other) {
@@ -77,23 +82,37 @@ function dashboard(data) {
   function renderRows() {
     const rows = byId("rows");
     rows.replaceChildren();
-    const jobs = data[snapshot].jobs.filter(job => !filter || job.current_status === filter);
+    const jobs = store.sample.jobs.filter(job => !filter || job.current_status === filter);
     byId("job-count").textContent = jobs.length;
-    for (const job of jobs) {
+    const pages = Math.ceil(jobs.length / pageSize);
+    page = Math.max(0, Math.min(page, pages - 1));
+    byId("pagination").hidden = pages <= 1;
+    byId("previous").disabled = !page;
+    byId("next").disabled = page + 1 >= pages;
+    byId("page").textContent = "Page " + (page + 1) + " of " + pages;
+    byId("empty").hidden = !!jobs.length;
+    byId("empty").textContent = filter ? "No jobs match this status." : "No jobs yet. Create a job or reset the demo.";
+    for (const job of jobs.slice(page * pageSize, (page + 1) * pageSize)) {
       const row = create("tr");
       row.dataset.id = job.id;
       const name = historyButton(job, job.name);
       name.className = "name";
       const status = create("span", states[job.current_status], "status");
       status.dataset.state = job.current_status;
-      const updated = utc(job.updated_at);
-      if (snapshot === "after" && job.id === data.changedId) {
+      if (job.updated_at !== data.before.jobs.find(original => original.id === job.id)?.updated_at) {
         row.className = "changed";
-        name.append(create("span", "Changed", "change-tag"));
+      }
+      const actions = create("div", null, "row-actions");
+      for (const [kind, label] of [["status", "Change status"], ["delete", "Delete"]]) {
+        const button = create("button", label, kind === "status" ? "change-status" : "delete-job");
+        button.setAttribute("aria-label", label + " for job #" + job.id);
+        button.setAttribute("aria-haspopup", "dialog");
+        button.onclick = () => edit(kind, job);
+        actions.append(button);
       }
       const contents = [
         name, create("span", "#" + job.id, "job-id"), status,
-        utc(job.created_at), updated, historyButton(job, "View →"),
+        utc(job.created_at), utc(job.updated_at), actions,
       ];
       for (const content of contents) {
         const cell = create("td");
@@ -105,17 +124,19 @@ function dashboard(data) {
   }
 
   function render() {
-    const { report } = data[snapshot];
+    const { report } = store.sample;
     const { affected_jobs: affected, affected_now: now, current } = report;
-    for (const button of document.querySelectorAll("[data-snapshot]")) {
-      button.setAttribute("aria-pressed", button.dataset.snapshot === snapshot);
-    }
     byId("window").replaceChildren(utc(report.start), " → ", utc(report.end));
-    byId("lead").textContent = now.FAILED === 1
+    byId("lead").textContent = !store.sample.jobs.length ? "No jobs to report."
+      : !affected ? "No failures in the last 24 hours."
+      : !now.FAILED ? "No recently affected jobs are still failed."
+      : now.FAILED === 1
       ? "1 affected job still needs attention."
       : now.FAILED + " of " + affected + " affected jobs still need attention.";
     byId("brief-events").textContent = report.failure_events;
     byId("brief-affected").textContent = affected;
+    byId("event-label").textContent = report.failure_events === 1 ? " failure event across " : " failure events across ";
+    byId("affected-label").textContent = affected === 1 ? " distinct job" : " distinct jobs";
     byId("brief-total").textContent = current.FAILED;
     const older = current.FAILED - now.FAILED;
     byId("older").textContent = older ? " · " + older + " failed before the window" : "";
@@ -144,13 +165,115 @@ function dashboard(data) {
       button.append(utc(job.status_timestamp), create("span", "↗", "arrow"));
       examples.append(button);
     }
-    const after = snapshot === "after";
-    byId("change").replaceChildren(
-      create("strong", "Job #" + changed.id + (after ? " is now Running. " : " failed twice. ")),
-      after ? "Both failure events remain recorded. The other jobs are unchanged." :
-        "Choose After to see what changes when it returns to Running."
-    );
+    if (!now.FAILED) examples.append(create("p", "No recent failures remain open.", "dialog-note"));
+    if (report.truncated) examples.append(create("p", "Showing 5 of " + now.FAILED + " unresolved jobs.", "dialog-note"));
+    renderGuide();
     renderRows();
+  }
+
+  const guide = byId("guide");
+  const guideRun = byId("guide-run");
+  const startGuide = byId("start-guide");
+
+  function renderGuide() {
+    if (guide.hidden) return;
+    const target = find(changed.id);
+    const other = find(twins.find(job => job.id !== changed.id).id);
+    const both = target && other;
+    byId("guide-compare").hidden = !both;
+    guideRun.hidden = !both || target.current_status === "RUNNING";
+    byId("guide-summary").textContent = !both
+      ? "Reset the demo to restore the two original jobs."
+      : "In the original sample, #" + other.id + " completed after a failure. Job #" + target.id +
+        " failed twice. That’s why five failure events affected only four jobs.";
+    byId("guide-result").textContent = !both ? "" : guideRun.hidden
+      ? "Job #" + target.id + " is Running. The new event changes its current status and preserves every earlier failure. Open its history to see the change."
+      : "Mark job #" + target.id + " Running and watch what happens to the failure counts.";
+    byId("twins").replaceChildren();
+    if (both) byId("twins").append(historyButton(other, "#" + other.id), historyButton(target, "#" + target.id));
+  }
+
+  function toggleGuide(open) {
+    byId("intro").hidden = open;
+    guide.hidden = !open;
+    renderGuide();
+    (open ? byId("guide-close") : startGuide).focus();
+  }
+
+  byId("twin-name").textContent = changed.name;
+  guideRun.textContent = "Mark #" + changed.id + " Running";
+  startGuide.onclick = () => toggleGuide(true);
+  byId("guide-close").onclick = () => toggleGuide(false);
+  guideRun.onclick = () => {
+    store.record(find(changed.id), "RUNNING");
+    byId("feedback").textContent = "";
+    render();
+    byId("twins").lastChild.focus();
+    byId("guide-result").scrollIntoView({ block: "nearest" });
+  };
+
+  function allJobs() {
+    page = 0;
+    filter = "";
+    document.querySelector(".filters input").checked = true;
+  }
+
+  function feedback(message) {
+    render();
+    byId("feedback").textContent = message;
+    byId("feedback").focus();
+  }
+
+  const field = byId("job-name");
+  const select = byId("new-status");
+  for (const [key, label] of Object.entries(states)) select.add(new Option(label, key));
+  function readName() {
+    // Match Django's whitespace rules and count Unicode code points, including emoji.
+    const name = field.value.replace(/^[\p{White_Space}\u001c-\u001f]+|[\p{White_Space}\u001c-\u001f]+$/gu, "");
+    byId("name-count").textContent = [...name].length + " / 120 characters after trimming";
+    byId("name-error").textContent = "";
+    field.removeAttribute("aria-invalid");
+    return name;
+  }
+  field.oninput = readName;
+  byId("new-job").onclick = () => edit("create");
+
+  function edit(kind, job) {
+    const dialog = byId(kind + "-dialog");
+    if (kind === "create") {
+      field.value = "";
+      readName();
+    } else {
+      byId(kind + "-job").replaceChildren("#" + job.id + " · ", create("bdi", job.name), " · " + states[job.current_status]);
+      select.value = job.current_status;
+    }
+    dialog.querySelector("button[type=button]").onclick = () => dialog.close();
+    dialog.querySelector("form").onsubmit = event => {
+      event.preventDefault();
+      if (!dialog.open) return;
+      let message;
+      if (kind === "create") {
+        const name = readName();
+        if (!name || [...name].length > 120 || /[\0\ud800-\udfff]/u.test(name)) {
+          byId("name-error").textContent = "Enter a job name of 1 to 120 characters.";
+          field.setAttribute("aria-invalid", "true");
+          field.focus();
+          return;
+        }
+        const added = store.add(name);
+        allJobs();
+        message = "Created job #" + added.id + " as Pending.";
+      } else if (kind === "status") {
+        store.record(job, select.value);
+        message = "Recorded " + states[select.value] + " for job #" + job.id + ".";
+      } else {
+        store.remove(job);
+        message = "Deleted job #" + job.id + " and its history.";
+      }
+      dialog.close();
+      feedback(message);
+    };
+    dialog.showModal();
   }
 
   for (const [key, name] of Object.entries({ "": "All", ...states })) {
@@ -160,35 +283,25 @@ function dashboard(data) {
     input.name = "status";
     input.value = key;
     input.checked = !key;
-    input.onchange = () => { filter = key; renderRows(); };
+    input.onchange = () => { filter = key; page = 0; renderRows(); };
     label.append(input, create("span", name));
     document.querySelector(".filters").append(label);
   }
-  for (const button of document.querySelectorAll("[data-snapshot]")) {
-    button.onclick = () => { snapshot = button.dataset.snapshot; render(); };
+  for (const direction of ["previous", "next"]) {
+    byId(direction).onclick = () => {
+      page += direction === "next" ? 1 : -1;
+      renderRows();
+      byId("rows").querySelector(".name").focus();
+    };
   }
   byId("reset").onclick = () => {
-    snapshot = "before";
-    filter = "";
-    document.querySelector(".filters input").checked = true;
+    store = sandbox(data.before);
+    allJobs();
+    guide.hidden = true;
+    byId("intro").hidden = false;
+    byId("feedback").textContent = "";
     render();
   };
-  byId("twin-name").textContent = changed.name;
-  byId("twins").append(historyButton(twins[0], "#" + twins[0].id), " and ", historyButton(twins[1], "#" + twins[1].id));
-  function output(tool) {
-    for (const button of mcp.querySelectorAll("[data-tool]")) {
-      button.setAttribute("aria-pressed", button.dataset.tool === tool);
-    }
-    byId("mcp-output").textContent = JSON.stringify(data[snapshot].mcp[tool], null, 2);
-    byId("mcp-output").scrollTop = 0;
-  }
-  for (const button of mcp.querySelectorAll("[data-tool]")) button.onclick = () => output(button.dataset.tool);
-  byId("inspect").onclick = () => {
-    byId("mcp-caption").textContent = (snapshot === "before" ? "Before" : "After") + " · Recorded structuredContent · Read-only";
-    output("get_morning_handoff");
-    mcp.showModal();
-  };
-  for (const dialog of [mcp, history]) dialog.querySelector(".close").onclick = () => dialog.close();
   render();
 }
 
@@ -197,6 +310,7 @@ try {
   if (!response.ok) throw new Error();
   const data = await response.json();
   dashboard(data);
+  renderTools(byId("explorer"), data);
   renderEngineering(byId("engineering"), data);
   renderEvaluation(byId("evaluation"), data);
   byId("loading").hidden = true;

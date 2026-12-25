@@ -1,5 +1,5 @@
 // Curated summaries from dev/agent-evals.md. The cases used different databases
-// and independent contexts, so their counts don't follow the demo's switch.
+// and independent contexts, so their counts don't follow the sandbox state.
 const cases = [
   ["Overnight report", "Which jobs failed overnight, and which ones still need attention?",
     "Counted five events on four jobs, identified two recent open failures by ID and time, and separated the third, older failure."],
@@ -29,7 +29,7 @@ export function renderEvaluation(section) {
       <div><dt>Write proposals</dt><dd>1</dd></div>
       <div><dt>Model writes completed</dt><dd>0</dd></div>
     </dl>
-    <p class="eval-method">The ten completed turns include two fresh checks after corrections. One additional timed-out turn is excluded from the totals. All ten before-and-after database comparisons matched.</p>
+    <p class="eval-method">The ten completed turns include two fresh checks after corrections. One additional timed-out turn is excluded from the totals. Database snapshots showed no changes after the reporting turns.</p>
     <h2>Requests and observations</h2>
     <p class="eval-method">Each request started in a fresh context. The recorded findings below summarize the responses. Counts reflect the data for each case.</p>
     <ol class="eval-results">
@@ -52,7 +52,16 @@ export function renderEvaluation(section) {
       </section>
       <section>
         <h2>How the team checked its work</h2>
-        <p>One orchestrator assigned infrastructure, Django and PostgreSQL, MCP and skill, and frontend work to specialists. An independent judge defined the checks.</p>
+        <div class="eval-workflow">
+          <strong>One orchestrator</strong>
+          <span>Assigns ownership and integrates reviewed changes</span>
+          <ul aria-label="Specialists">
+            <li>Infrastructure</li><li>Django &amp; PostgreSQL</li><li>MCP &amp; skill</li><li>Frontend</li>
+          </ul>
+          <strong>Independent judge</strong>
+          <span>Defines checks first, returns defects to the owner, then reruns the same test</span>
+        </div>
+        <p>The orchestrator records decisions, failures and fixes in <code>handoff.md</code>. An optional watcher alerts the developer to open questions while independent work continues.</p>
         <p>The judge dropped a successful status reply after the database committed. The warning suggested checking the list, where Failed still looked unchanged. The frontend specialist added View history. The judge verified one new event and the correct history, even after the row left the filter.</p>
       </section>
     </div>
