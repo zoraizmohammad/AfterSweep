@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 5 · Submission review.** Mandatory technical checks PASS. Browser reliability PARTIAL across repeated runs. All three final UI runs passed. Public demo verified. Q001 remains open, with no model write authorized.
-Next owner is Mohammad. Review the original session evidence for privacy, link it in README.md, check anonymous access and publish the reviewed commits. No submission or deployment during this review.
+**Phase 5 · Submission review.** [Agent workflow](AGENT_WORKFLOW.md) documented. Mandatory technical checks PASS. Browser reliability PARTIAL across repeated runs. All three final UI runs passed. Public demo verified. Q001 remains open, with no model write authorized.
+Next owner is Mohammad. Review and link original session evidence, check anonymous access and publish the remaining documentation. The prior review commits reached origin/main at a1a49b0.
 
 ## Progress
 
@@ -986,3 +986,11 @@ The local Codex session contains user requests, assistant replies and delegation
 - **17:30:05Z · Reruns** Final three isolated `make test-ui` runs passed unchanged. Each dropped reply added one event on #63, first #86 and then #87. In all, 3/5 original, 4/5 synchronized and 3/3 with diagnostics. Keep browser reliability PARTIAL and investigate further if reproduced with a stable clock.
 - **17:30:35Z · Cleanup** After the rolled-back probe, SQL showed eight jobs, 27 events and three detached receipts from SDK checks. `make clean` left only the development volume. Removed the disposable VM and its data. The existing profile remained stopped.
 - **17:30:53Z · Independent verdict** Mandatory technical checks PASS, optional browser reliability PARTIAL, delivery pending. The judge checked the final evidence. Markdown rendering, shell syntax, 61 local paths and anchors and 13 external HTTP checks passed. Orchestrator reviewed the staged test diff and committed a881a1b. Active review through this entry took 13m 52s counting parallel work once. Next, Mohammad reviews README.md and DESIGN.md, redacts and links original session evidence, verifies anonymous access and publishes the reviewed changes. No push, deployment or submission.
+
+### 2026-12-25 · P5 · Agent workflow guide
+
+- **17:37:05Z** Orchestrator checked Git, role definitions and step 31 evidence. Independent judge set criteria. Wrote AGENT_WORKFLOW.md and linked it from README.md to explain delegation, independent checks and the lost-response correction.
+- **17:37 UTC · First render** Mermaid edge labels overlapped in Chromium.
+- **17:37:51Z · Correction** Shortened labels and visually checked the new render. The judge also flagged wording implying actual notification delivery.
+- **17:38:08Z · Wording correction** Described the watcher as optional functionality. Playwright rendered all eight diagram nodes and the local path and anchor checks passed.
+- **17:38:24Z** Judge PASS. Measured 79s from the first recorded timestamp. Documentation only. Next owner is Mohammad for session evidence and publication.

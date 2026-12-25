@@ -46,6 +46,8 @@ One Codex orchestrator coordinated infrastructure, Django, MCP and frontend
 specialists. An independent judge defined checks before implementation
 and reran them after the responsible specialist made a correction.
 
+[See how I coordinated the agents and independent judge](AGENT_WORKFLOW.md)
+
 - **A lost reply exposed misleading advice.** I asked for a browser test that
   dropped the response to a repeated Failed update. The list still said
   Failed, so refreshing could not confirm the new event. The [fix and rerun](dev/ui/review.md#lost-status-response--25-december-2026)
