@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-**Phase 5 · Step 32 sandbox PASS.** [Production](https://aftersweep.vercel.app/) verified anonymously at 390, 768 and 1440 px. Public assets match 23e814a. Local edits reset on refresh. Live tools and persistence require Docker. Q001 remains unresolved. No model write or replay was authorized.
+**Phase 5 · Step 32 sandbox PASS.** [Production](https://aftersweep.vercel.app/) verified anonymously at 390, 768 and 1440 px. Public assets match 23e814a. README stack badges verified. Local edits reset on refresh. Live tools and persistence require Docker. Q001 remains unresolved. No model write or replay was authorized.
 Next, the orchestrator should rehearse the [90-second walkthrough](demo/walkthrough.md) for step 33 and review original evidence permissions. Resume with `git status -sb` and `git log -2 --oneline`. No submission or Git push.
 
 ## Progress
@@ -958,3 +958,7 @@ The local Codex session contains user requests, assistant replies and delegation
 - **06:12:43–06:13:00Z · Independent production PASS** Judge ran dev/demo_check.py in anonymous Chromium at 390, 768 and 1440 px. Each viewport made 24 static GETs including reload. No overflow, console errors, external API or shared edits. Guide, CRUD, histories, filters, pagination, session isolation, reset, explorer, performance and evaluation passed. Ten private/backend paths returned 404. Twelve full-page screenshots in ~/AfterSweep-sandbox-review/. Chromium emulation only. Hobby limits can interrupt service.
 - **06:13:31Z** Orchestrator updated README.md, demo/README.md and demo/walkthrough.md. demo/dashboard.png matches the production desktop capture. Judge checked links and caveats. Eight mock watcher tests passed. Visible text contrast spot checks passed across four sections. Next owner is the orchestrator for private source packaging and rehearsal. Original transcripts still require privacy and access review. Automatic skill selection and live-model write approval remain unverified.
 - **06:14:07Z** Active through staged review 6m34s counting parallel work once. Final archive results follow separately after export.
+
+### 2026-12-25 · P5 · README badges
+
+- **16:21:14Z–16:21:57Z** (43s) Orchestrator added five linked Shields.io badges in README.md using the local stack versions. Independent judge verified versions and destinations. curl and Playwright confirmed five SVGs with logos, a single row at 768 px and wrapping without overflow at 320 px. Images depend on Shields.io. No deployment changes. Next owner remains the orchestrator for delivery review.

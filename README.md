@@ -1,5 +1,11 @@
 # AfterSweep
 
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-086B60?style=flat&logo=python&logoColor=white&labelColor=233431)](backend/Dockerfile)
+[![Django 5.2](https://img.shields.io/badge/Django-5.2-086B60?style=flat&logo=django&logoColor=white&labelColor=233431)](backend/requirements.txt)
+[![PostgreSQL 17.9](https://img.shields.io/badge/PostgreSQL-17.9-086B60?style=flat&logo=postgresql&logoColor=white&labelColor=233431)](docker-compose.yml)
+[![MCP SDK 1.26](https://img.shields.io/badge/MCP_SDK-1.26-086B60?style=flat&logo=modelcontextprotocol&logoColor=white&labelColor=233431)](#use-aftersweep-through-mcp)
+[![Docker Compose v2](https://img.shields.io/badge/Docker_Compose-v2-086B60?style=flat&logo=docker&logoColor=white&labelColor=233431)](#review-environment)
+
 **[Explore the interactive demo](https://aftersweep.vercel.app/)** · Vercel browser sandbox · No sign-in
 
 AfterSweep shows engineers which simulation jobs failed in the last 24 hours
