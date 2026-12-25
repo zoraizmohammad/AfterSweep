@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 5 · Step 29 PASS.** [Scale investigation](dev/performance.md) completed through one million jobs. Keep the production queries. Step 19 remains historically skipped, with its performance investigation recovered here. [Step 28](dev/agent-evals.md) remains partial. Q001 is still open for authorized model creation and replay.
-Next, the orchestrator awaits step 30. Resume with `git status -sb` and `git log -1 --oneline`.
+**Phase 5 · Step 30 · Local progress review.** [Assignment matrix](dev/checkpoint.md). Two clean runs and the browser/SDK rehearsal passed. Submission evidence remains incomplete. Q001 stays open for the separate live model write. This step used an explicitly requested disposable SDK write.
+Next, the orchestrator awaits step 31. Resume with `git status -sb` and `git log -1 --oneline`. The exact progress ZIP test is reported separately after export.
 
 ## Progress
 
@@ -13,7 +13,7 @@ Next, the orchestrator awaits step 30. Resume with `git status -sb` and `git log
 | 2. Jobs and first MCP read | 4–10 | PASS · two clean runs and live cursor challenge |
 | 3. Agent tools and skill | 11–20 | PASS · SDK, skill and client policy verified |
 | 4. Dashboard | 21–27 | PASS · browser, REST and MCP lifecycle verified |
-| 5. Evaluation and delivery | 28–34 | In progress · agent evaluation partial, performance reviewed |
+| 5. Evaluation and delivery | 28–34 | In progress · local rehearsal passed, delivery evidence pending |
 
 ## Delivery requirements to carry forward
 
@@ -882,3 +882,37 @@ ALERT Q001 P5 SAFETY
 - **05:11:59Z–05:12:13Z** Orchestrator reran 10000 after the output correction. All 40 lines parsed. An independent sentinel volume survived teardown and was removed separately. Original 51-job Unicode probe in dev/review.md passed again. First runs supply the published numbers.
 - **05:13:45Z** Orchestrator cross-checked dev/benchmark-results.csv, dev/transport-results.csv and the filter table in dev/performance.md against measured output. Updated README.md and dev/review.md. Full plans and browser results outside Git at ~/AfterSweep-bench-29.qbAG47M2. No containers or volumes remained. Deleted only as29, leaving vp4 stopped. Warm single-client measurements cannot establish concurrent throughput or long-term memory stability. Next owner is the orchestrator on step 30.
 - Observed work including active benchmark execution through cleanup totaled 15m15s (04:42:18–04:46:40, 04:59:59–05:08:55, 05:11:48–05:13:45 UTC). Excludes clock gaps and final commit review.
+
+### 2026-12-25 · P5 step 30 · Independent progress review
+
+- **05:15:06Z** Orchestrator confirmed clean d3599ed and read the assignment, source, project history and reviews. Judge established the matrix and third duplicate-name challenge before implementation review. Infrastructure and Django audited in parallel. MCP and frontend took the next available slots. No safe dependency or fixture removals identified.
+- **05:15:48Z–05:16:33Z** Orchestrator ran make test from a git archive copy with an empty Docker engine and minimal environment. Docker 29.5.2, Compose 2.40.3, separate as30 profile. No host language runtime needed. 50 Django and four MCP handler tests, frontend proxy smoke and 11 SDK initializations passed. No migration drift.
+- **05:16:53Z** make up and make seed created the eight-job installation. Captured ordered job, event, receipt and demo rows. In a separate negative copy changed only the expected SDK catalog size from three to four. Deliberate assertion failed as intended. Make exited 2 after cleanup. Only the rehearsal services and volume remained.
+- **05:17:07Z–05:17:36Z** Second fresh unmodified copy passed the same make test checks. Eight offline watcher tests passed separately. Opened the documented loopback dashboard. Copied only shift-brief into an empty workspace. Codex 0.179.0 read the README config and reported writes approval at the loopback MCP URL.
+- **05:18:36Z** make test-ui passed. Before/after rehearsal database snapshots matched exactly across the negative control and both later suites. Frontend specialist examined six Chromium screenshots at 390, 768 and 1440 px and found no blocking issue.
+- **05:18:42Z** External reviewer probe expected two items from the SDK transport context. SDK 1.26.0 supplies three. No operation ran.
+- **05:18:52Z** Corrected transport unpacking. Browser and SDK agreed with PostgreSQL through the RUNNING change. The external helper then used name for both tool selection and the job label, stopping before creation.
+- **05:19:05Z–05:19:10Z** Renamed the helper argument, reseeded and repeated the full check. SDK discovered three intended tools. Raw status rows independently matched all six dashboard and SDK snapshots. Reference 102 mapped to #2. Its new RUNNING event left both historical failures intact. Created a third wing-mesh-17 via SDK, #9, then changed and deleted it via UI. Replay failed, both original histories survived and one unlinked receipt remained.
+- **05:19:32Z** make stop, clean, build and up retained byte-identical rows. All four jobs migrations applied. Separate profile vp4 stayed stopped. Review logs, screenshots and external probes are outside Git in /tmp/as30.2qv9yMUT.
+
+#### Plan reconciliation through this review
+
+| Steps | Disposition |
+| --- | --- |
+| 1–3 | Roles, decision watcher and isolated Docker gate delivered. |
+| 4–10 | Transactional REST lifecycle, pagination, first MCP read, seed, temporal SQL and independent review delivered. Original archive mode failure and repair remain recorded. |
+| 11–18 | Operator separation, REST and MCP report, population challenge, receipts, guarded write, write tests and portable skill delivered. |
+| 19 | Skipped at the time. Step 28 recovered real-model reads and the denied proposal. Native approval and approved model write/replay remain unverified. Step 29 completed the scale investigation through one million jobs. |
+| 20 | Phase 3 reviewed and exported. Its preliminary measurements were limited to smaller populations. |
+| 21–27 | Database and report safeguards, proxy, explorer, job controls, morning handoff, event history and cross-interface browser review delivered. |
+| 28–30 | Live evaluation partial, performance review passed, local progress review completed. External delivery checks pending. |
+
+#### Coding evidence for later privacy review
+
+The local Codex session contains user requests, assistant replies and delegation records. Useful UTC anchors on December 24 include the failed database/error-contract checks around 19:34, judge delegation at 20:28 and the 4.09 px mobile focus overlap and correction around 20:32. Compare the original and corrected scope and diagnosis answers in the separate evaluation traces. On December 25 the 05:12 discussion explains the decision against shipping the candidate index query. The 05:17 intentional failure checks exit propagation. Keep original sessions private until reviewed. The engineering log and acceptance matrix cannot substitute for transcripts. No reviewer links, external permissions check or complete early time record exist here.
+
+#### Final evidence check
+
+- **05:20:24Z** Judge reported two issues in the independent analysis script. Empty receipt aggregates were null and fractional timestamp precision varied.
+- **05:20:24Z** Judge handled empty receipts and variable fractions, then independently reconciled six snapshots with the reports. Application PASS, delivery PARTIAL in dev/checkpoint.md. Orchestrator updated README.md with current coverage, recorded duration and evidence gaps. No production edits.
+- **05:20:32Z** Observed active duration through evidence review was 5m26s from 05:15:06Z, counting parallel work once. Final packaging and extraction verification follow the commit. Orchestrator reports those results separately.

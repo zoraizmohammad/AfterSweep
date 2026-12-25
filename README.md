@@ -44,8 +44,8 @@ status during teardown. The development override publishes only loopback ports.
 This local review setup has an unauthenticated API, a public local-only
 database default and a persistent development volume. Keep it off public networks.
 
-The [Phase 3 review](dev/review.md) covers clean runs, the intentional
-failure control, client approvals and optional measurements. The latest
+The [progress review](dev/checkpoint.md) covers clean runs, the intentional
+failure control, and a dashboard and MCP rehearsal. The standard
 suite includes 50 Django tests, four MCP handler tests with controlled
 upstream responses and network checks for all three tools.
 
@@ -231,7 +231,8 @@ this machine and restart Codex. Use the skill explicitly with this request.
 > $shift-brief Which jobs failed overnight and which still need attention?
 
 Expect a rolling 24-hour UTC report across all retained jobs. The skill
-never creates jobs. For a separate write check, open a fresh session without
+instructs the agent to keep reporting read-only. Client approval remains
+the safeguard for writes. For a separate write check, open a fresh session without
 the skill and explicitly request one pending job using a fresh UUID and a
 name you choose. Inspect the approval prompt. Decline to leave data unchanged.
 Approve only if you want a real record. Save the ID you supplied for retries.
@@ -452,12 +453,14 @@ See [the handoff](handoff.md) for progress and remaining work, and
 
 ## Remaining work and evidence
 
-- Check additional browser engines and rehearse the workflow with reviewer data.
-- Rehearse the clean setup and seeded workflow,
-  and verify reviewer access to the repository and original session evidence.
-  Transcripts and recordings are kept separately. Links are pending.
-- Active time tracking began in Phase 4. Earlier active time is unknown.
-  The [engineering log](handoff.md) records durations and decisions.
+- Test additional browser engines, physical devices and screen readers.
+  The table filters by status and uses a fixed newest-first order.
+- Review the original coding transcripts for private material and supply
+  reviewer-accessible links. Repository and evidence access remain unverified.
+  The engineering log and model scorecard are separate from those transcripts.
+- Recorded active work on steps 21–29 totals 52 minutes 45 seconds, including
+  benchmark execution. Earlier active time and time during clock gaps are
+  unknown. The [engineering log](handoff.md) records individual intervals.
   The review ZIP includes commit hashes and subjects
   in `GIT_HISTORY.txt`.
 
