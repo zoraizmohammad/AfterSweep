@@ -226,6 +226,7 @@ def lost_status(page, writes):
         assert page.request.patch(f"{JOBS}{number}/", data={"status_type": "FAILED"}).ok
     page.locator("#refresh").click()
     expect(page.locator("#rows .name").filter(has_text=name)).to_have_count(2)
+    expect(page.locator("#brief-events")).to_have_text("6")
     target, sibling = ids
     row = page.locator(f'tr[data-id="{target}"]')
     url = f"{JOBS}{target}/"
@@ -233,24 +234,30 @@ def lost_status(page, writes):
     def history():
         result = page.request.get(url + "history/").json()
         assert result["next_cursor"] is None
-        return [event["id"] for event in result["results"]]
+        return result["results"]
 
     def drop_reply(route):
         response = route.fetch(max_retries=0, max_redirects=0)
         assert response.status == {"PATCH": 200, "DELETE": 204}[route.request.method]
         route.abort()
 
+    def refreshed_jobs(response):
+        return response.url.startswith(JOBS + "?")
+
+    # Keep interception enabled while the failed write response triggers both reads.
+    # A one-shot route can disable interception as Chromium starts those requests.
+    page.route(url, drop_reply)
     outcome = page.locator("#outcome")
     for status in ("FAILED", "RUNNING"):
-        before = history()
+        before = [event["id"] for event in history()]
         writes.clear()
-        page.route(url, drop_reply, times=1)
         row.locator(".change-status").press("Enter")
         page.get_by_label("New status", exact=True).select_option(status)
-        with page.expect_response(lambda response: response.url.startswith(JOBS + "?")):
+        with page.expect_response(refreshed_jobs), page.expect_response(HOME + "/api/handoff/") as handoff:
             page.get_by_role("button", name="Apply status").press("Enter")
         expect(outcome).to_be_visible()
-        after = history()
+        events = history()
+        after = [event["id"] for event in events]
         print(f"Lost {status} reply #{target}: {writes}, events {before} → {after}", flush=True)
         assert writes == ["PATCH"] and after[1:] == before and after[0] not in before
         expect(outcome).to_contain_text(f"#{target}")
@@ -260,8 +267,14 @@ def lost_status(page, writes):
         expect(outcome).to_be_focused()
         report = page.request.get(HOME + "/api/handoff/").json()
         mcp = sdk("get_morning_handoff")
+        browser = handoff.value.json()
         for key in ("failure_events", "affected_jobs", "current", "affected_now"):
-            assert mcp[key] == report[key]
+            assert mcp[key] == report[key], (
+                f"{status} on #{target}, {key}: "
+                f"browser={browser[key]} [{browser['start']}, {browser['end']}), "
+                f"REST={report[key]} [{report['start']}, {report['end']}), "
+                f"MCP={mcp[key]} [{mcp['start']}, {mcp['end']}). Events: {events}"
+            )
         # Four failures on three surviving seed jobs plus three failures on the twins.
         expect(page.locator("#brief-events")).to_have_text("7")
         assert report["failure_events"] == 7 and report["affected_jobs"] == 5
@@ -284,6 +297,7 @@ def lost_status(page, writes):
         expect(action).to_be_focused()
         assert writes == ["PATCH"]
 
+    page.unroute(url, drop_reply)
     # Another writer updates the hidden job before the operator reopens history.
     assert page.request.patch(url, data={"status_type": "COMPLETED"}).ok
     action.press("Enter")
@@ -294,10 +308,13 @@ def lost_status(page, writes):
     page.keyboard.press("Escape")
     assert writes == ["PATCH"]
 
-    page.route(f"{JOBS}{sibling}/", drop_reply, times=1)
+    sibling_url = f"{JOBS}{sibling}/"
+    page.route(sibling_url, drop_reply)
     twin = page.locator(f'tr[data-id="{sibling}"]')
     twin.locator(".delete-job").click()
-    page.locator("#delete-dialog .danger").click()
+    with page.expect_response(refreshed_jobs), page.expect_response(HOME + "/api/handoff/"):
+        page.locator("#delete-dialog .danger").click()
+    page.unroute(sibling_url, drop_reply)
     expect(twin).to_have_count(0)
     expect(outcome).to_contain_text(f"#{sibling}")
     expect(action).to_be_hidden()
