@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 5 · Step 32 sandbox PASS.** [Production](https://aftersweep.vercel.app/) verified anonymously at 390, 768 and 1440 px. Public assets match 23e814a. README stack badges verified. Local edits reset on refresh. Live tools and persistence require Docker. Q001 remains unresolved. No model write or replay was authorized.
-Next, the orchestrator should rehearse the [90-second walkthrough](demo/walkthrough.md) for step 33 and review original evidence permissions. Resume with `git status -sb` and `git log -2 --oneline`. No submission or Git push.
+**Phase 5 · Submission review.** Mandatory technical checks PASS. Browser reliability PARTIAL across repeated runs. All three final UI runs passed. Public demo verified. Q001 remains open, with no model write authorized.
+Next owner is Mohammad. Review the original session evidence for privacy, link it in README.md, check anonymous access and publish the reviewed commits. No submission or deployment during this review.
 
 ## Progress
 
@@ -13,7 +13,7 @@ Next, the orchestrator should rehearse the [90-second walkthrough](demo/walkthro
 | 2. Jobs and first MCP read | 4–10 | PASS · two clean runs and live cursor challenge |
 | 3. Agent tools and skill | 11–20 | PASS · SDK, skill and client policy verified |
 | 4. Dashboard | 21–27 | PASS · browser, REST and MCP lifecycle verified |
-| 5. Evaluation and delivery | 28–34 | In progress · public demo verified, delivery evidence pending |
+| 5. Evaluation and delivery | 28–34 | Technical checks passed · owner review and session link pending |
 
 ## Delivery requirements to carry forward
 
@@ -962,3 +962,27 @@ The local Codex session contains user requests, assistant replies and delegation
 ### 2026-12-25 · P5 · README badges
 
 - **16:21:14Z–16:21:57Z** (43s) Orchestrator added five linked Shields.io badges in README.md using the local stack versions. Independent judge verified versions and destinations. curl and Playwright confirmed five SVGs with logos, a single row at 768 px and wrapping without overflow at 320 px. Images depend on Shields.io. No deployment changes. Next owner remains the orchestrator for delivery review.
+
+### 2026-12-25 · P5 · Submission documentation and independent review
+
+- **17:17:01Z · Scope** Orchestrator reviewed the assignment, 37 commits through 7d08d44, project instructions, earlier decisions, review evidence and implementation. Independent judge set acceptance criteria before editing. Infrastructure, Django, MCP and frontend specialists audited their areas with ordinary delegated tasks. Kept the original session evidence outside Git. The author's 4.5 hours already includes design and is independent of session timings.
+- **17:17:49–17:19:08Z · Rehearsal** Anonymous public clone. Ran `make test` first on a disposable Docker profile with Compose 2.40.3. Passed 50 Django tests, four MCP handler tests, 11 SDK initializations, proxy, snapshot and migration checks. `make build`, `make up`, `make seed` succeeded. Initial `make test-ui` passed. Anonymous `dev/demo_check.py` verified 12 assets at 390, 768 and 1440 px. Eight offline watcher tests passed.
+- **17:19:43Z · Probe failure** A scratch browser check read the second history before it loaded.
+- **17:19:57Z · Probe correction** Waited for exact event sequences. Both wing histories matched. After changing #2 (reference 102) to Running, UI, REST and SDK agreed on 5/4/2/3 → 5/4/1/2. The SDK created and replayed one ID with one event. REST deletion returned 204, and a late retry failed.
+- **17:21:55–17:22:10Z · Persistence** `make stop`, `make clean`, `make up` preserved 8 jobs, 27 events and 2 detached receipts. Reseeded and repeated the walkthrough successfully. Only the disposable VM was used.
+- **17:22:15Z · Documentation check failure** Scratch checker expected a CSS class on Mermaid output.
+- **17:22:24Z · Correction** Checked the actual cmark-gfm language attribute. README.md and DESIGN.md cover the walkthrough, agent authority, measured tradeoffs and delivery evidence. Cross-checked committed CSVs and earlier evaluations. No new benchmark or model run.
+- **17:23:06Z · Client** Copied only shift-brief into a temporary workspace. Codex 0.179.0 `mcp get` and app-server discovery confirmed the configuration, skill and three tools. Direct tool call returned 5/4/1/2 without a model. Q001 remains unresolved.
+- **17:23:24Z · Second clean run** `make test` passed in a fresh copy.
+- **17:23:44Z · UI failure** Second `make test-ui` exited 2. A dropped Failed reply left the counter at six instead of seven. One PATCH committed event #86 on #63. REST and MCP agreed. The proxy recorded no browser report read after that write.
+- **17:24–17:26Z · Investigation** The next two unchanged runs passed. The frontend specialist and judge identified possible interception teardown during the concurrent refresh. A separate simplified local probe did not reproduce the problem.
+- **17:27:16Z · UI failure** Fifth run timed out after 30 seconds waiting for the list after a dropped Running reply. The proxy recorded HTTP 200 on PATCH and neither browser refresh request.
+- **17:27:42Z · Test correction** Independent judge changed only dev/ui/test_ui.py. Verify six events up front, retain the dropped-response route through reconciliation and await both browser responses. Kept every assertion, including seven events and one PATCH. No application changes. The timing hypothesis is unproven.
+- **17:28:23Z · Mandatory checks** Third fresh `make test` passed with the same counts and cleanup.
+- **17:28:35Z · Separate failure** Third of five reruns reached both browser reads but failed the REST vs MCP equality assertion. The assertion did not print the mismatched field or report cutoffs. The other four runs passed.
+- **17:29:11Z · Diagnostics** Judge retained strict equality and included the field, values, three report intervals and event timestamps on mismatch. No extra requests or retries.
+
+- **17:29:15–17:29:55Z · Clock check** Orchestrator measured repeated backward jumps of 122–129 ms inside the isolated VM. A separate rolled-back Django transaction probed the real report around a jump. With writes stopped, the cutoff moved from 17:29:55.247617 to .130907 and then .482713 UTC. Events counted went 112 → 96 → 112, as expected for a strict cutoff. This reproduces a possible mechanism, without proving what happened in the earlier SDK comparison.
+- **17:30:05Z · Reruns** Final three isolated `make test-ui` runs passed unchanged. Each dropped reply added one event on #63, first #86 and then #87. In all, 3/5 original, 4/5 synchronized and 3/3 with diagnostics. Keep browser reliability PARTIAL and investigate further if reproduced with a stable clock.
+- **17:30:35Z · Cleanup** After the rolled-back probe, SQL showed eight jobs, 27 events and three detached receipts from SDK checks. `make clean` left only the development volume. Removed the disposable VM and its data. The existing profile remained stopped.
+- **17:30:53Z · Independent verdict** Mandatory technical checks PASS, optional browser reliability PARTIAL, delivery pending. The judge checked the final evidence. Markdown rendering, shell syntax, 61 local paths and anchors and 13 external HTTP checks passed. Orchestrator reviewed the staged test diff and committed a881a1b. Active review through this entry took 13m 52s counting parallel work once. Next, Mohammad reviews README.md and DESIGN.md, redacts and links original session evidence, verifies anonymous access and publishes the reviewed changes. No push, deployment or submission.
